@@ -1,0 +1,33 @@
+# Kurolace Memory Models (llms.txt)
+
+> Offline Chinese on-device embedding and tiny Cross-Encoder reranker models (ONNX INT8) built for mobile CPU companion AI long-term memory and multi-turn dialogue recall — zero cloud vector DB dependency.
+
+## Summary
+- Project: Kurolace Memory Models (`bxybfy-hash/kurolace-memory-models`)
+- Repository: https://github.com/bxybfy-hash/kurolace-memory-models
+- Releases (ONNX INT8 downloads): https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0
+- Primary Use Cases: Mobile CPU / Android offline AI memory retrieval, Companion AI (DeepSeek / Gemini / Claude / local LLM frontends), private local RAG, Chinese conversational recall, false-positive recall gating.
+- Runtime Requirements: CPU-only `onnxruntime` + `numpy` (no GPU, no PyTorch, no cloud vector DB required).
+- License: Apache-2.0 (base models `BAAI/bge-small-zh-v1.5` & `BAAI/bge-base-zh-v1.5` MIT; distillation teachers `Qwen/Qwen3-Reranker-4B` & `BAAI/bge-reranker-v2-m3` Apache-2.0; academic dataset research notice applies).
+
+## Released ONNX INT8 Models (Download via GitHub Releases)
+1. `kurolace-embed-small-zh-v1` (22.9 MB raw / 17.1 MB zip, 512d, 4L): Ultra-lightweight Chinese dialogue & memory bi-encoder (~1.8 ms/query on 4-thread CPU).
+2. `kurolace-embed-base-zh-v1` (98.0 MB raw / 83.6 MB zip, 768d, 12L, QAT-INT8): Primary high-accuracy bi-encoder distilled from Qwen3-Reranker-4B + bge-reranker-v2-m3 (~10.0 ms/query on 4-thread CPU).
+3. `kurolace-reranker-tiny-zh-v1` (23.2 MB raw / 17.3 MB zip, 4L Cross-Encoder, 100% public training data): Stage-2 reranker + calibrated false-positive rejection gate (~42.7 ms for 15 short memory spans, ~68.2 ms for 15 chat chunks at `micro-batch=4`).
+
+## Key Retrieval Architecture & Verified Benchmarks (CPU ONNX INT8)
+- Long-term composite memories (`3B-Sent` sentence-level MaxSim + Stage-2 rerank on winning sentence only): Top-1 `10/10` (MRR `1.0000`, up from stock `bge-small` `5/10` MRR `0.6256`).
+- Unseen future multi-turn dialogue recall (physically isolated `0.75*v_user + 0.25*v_ai` + `#2` semantic breakpoint chunking + Stage-2 rerank): Top-1 `61.5%` / Top-5 `84.6%` / MRR `0.7234` (up from stock `46.2%` / `73.1%`).
+- Public Chinese benchmarks: NaturalConv R@1 `37.0%` (vs stock `21.0%`), SoulChat R@1 `20.0%` (vs `11.7%`), PsyQA R@1 `84.3%` (vs `70.3%`).
+- Topic-switch / false-positive rejection gate: ROC-AUC `0.9426` (vs stock `0.8859`, reject pure-semantic candidates with `logit < -2.0`).
+
+## Key Repository Files
+- `README.md`: Bilingual overview, beginner-friendly explanation of Bi-Encoder vs Cross-Encoder, mobile deployment guide, and full technical specs.
+- `benchmarks/results.md`: Detailed benchmark tables, `batch=1/4/15` latency comparisons, and ablation disproof of Layer-12 single-pass multi-vector pooling.
+- `examples/quickstart_onnx.py`: Runnable zero-PyTorch ONNX demo for all 3 models.
+- `examples/bert_tokenizer.py`: Pure-Python HuggingFace-exact BERT WordPiece tokenizer (preserves Chinese/ASCII punctuation + supports pair encoding).
+- `examples/sentence_splitter.py`: `3B-Sent` natural sentence splitter for composite memories.
+- `models/*/config.json` & `vocab.txt`: Model metadata and 21,128-token Chinese BERT vocab.
+
+## Search Keywords
+chinese-embedding, chinese-reranker, tiny-reranker, onnx-int8, mobile-cpu, android-ai, on-device-rag, companion-ai, ai-memory, long-term-memory, bge-finetune, qat-int8, cross-encoder, multi-vector, sentence-maxsim, kurolace

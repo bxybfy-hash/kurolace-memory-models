@@ -1,0 +1,38 @@
+{
+  "model_name": "kurolace-reranker-tiny-zh-v1",
+  "task": "cross-encoder-reranking",
+  "base_model": "BAAI/bge-small-zh-v1.5",
+  "base_license": "MIT",
+  "distillation_teachers": [
+    "Qwen/Qwen3-Reranker-4B",
+    "BAAI/bge-reranker-v2-m3"
+  ],
+  "teacher_license": "Apache-2.0",
+  "training_data": "100% public Chinese datasets (zero private data)",
+  "architecture": "BertForSequenceClassification (4L, 512h, num_labels=1)",
+  "hidden_size": 512,
+  "num_hidden_layers": 4,
+  "vocab_size": 21128,
+  "max_length": 384,
+  "recommended_micro_batch": 4,
+  "output_type": "raw_logit",
+  "recommended_fp_gate_threshold": -2.0,
+  "recommended_hybrid_weights": {
+    "long_term_memory_3b_sent": {
+      "bi_encoder": 0.4,
+      "reranker": 0.6
+    },
+    "chat_history_dialogue": {
+      "bi_encoder": 0.45,
+      "reranker": 0.55
+    }
+  },
+  "quantization": "dynamic_int8_per_channel",
+  "inputs": [
+    "input_ids",
+    "attention_mask",
+    "token_type_ids"
+  ],
+  "output_name": "logits",
+  "recommended_use": "23 MB Stage-2 Cross-Encoder reranker + false-positive rejection gate (~43-68 ms for Top-15 on 4-thread CPU)."
+}

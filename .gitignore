@@ -1,0 +1,22 @@
+# Do NOT commit large binary model files or release archives into git history.
+# Upload files inside `release_assets/` to GitHub Releases / HuggingFace / ModelScope instead!
+release_assets/
+*.onnx
+*.onnx.data
+*.zip
+*.tar.gz
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Local article draft (keep or remove from .gitignore as you prefer)
+article_draft.md
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db

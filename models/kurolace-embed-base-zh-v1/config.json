@@ -1,0 +1,26 @@
+{
+  "model_name": "kurolace-embed-base-zh-v1",
+  "task": "sentence-embedding",
+  "base_model": "BAAI/bge-base-zh-v1.5",
+  "base_license": "MIT",
+  "distillation_teachers": [
+    "Qwen/Qwen3-Reranker-4B",
+    "BAAI/bge-reranker-v2-m3"
+  ],
+  "teacher_license": "Apache-2.0",
+  "architecture": "BertModel (12L, 768h)",
+  "hidden_size": 768,
+  "num_hidden_layers": 12,
+  "vocab_size": 21128,
+  "max_length": 512,
+  "pooling": "cls",
+  "normalize_embeddings": true,
+  "quantization": "qat_int8_per_channel",
+  "inputs": [
+    "input_ids",
+    "attention_mask",
+    "token_type_ids"
+  ],
+  "output_name": "last_hidden_state",
+  "recommended_use": "Primary high-accuracy on-device Chinese dialogue & long-term memory retrieval (~98 MB, 768d, QAT-INT8)."
+}
