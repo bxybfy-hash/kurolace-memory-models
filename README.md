@@ -90,34 +90,34 @@
 
 ## 三、给技术大佬看的硬核规格与实验细节
 
-<details>
-<summary><b>点击展开：双阶段架构图、双师蒸馏配方、四路损失函数、Layer-12 串味证伪实验</b></summary>
-
-### 1. 系统架构（Stage-1 Bi-Encoder + 3B-Sent / #2 Breakpoint + Stage-2 Tiny Cross-Encoder）
+### 系统架构（Stage-1 Bi-Encoder + 3B-Sent / Semantic Breakpoint + Stage-2 Tiny Cross-Encoder）
 
 ```mermaid
 flowchart LR
-    Q["Turn Query"] --> E["Stage-1 Bi-Encoder<br/>kurolace-embed-base (12L, 768d, QAT-INT8)<br/>Zero-Copy floatBuffer + SQ8 Cache"]
+    Q["Turn Query"] --> E["Stage-1 Bi-Encoder\nkurolace-embed-base 768d QAT-INT8\nZero-Copy floatBuffer + SQ8 Cache"]
 
     subgraph MEM["Long-Term Memory Store"]
-        M1["3B-Sent Natural Sentence Split<br/>FP16 Packed Spans + Char Offsets"] --> M2["Sentence-Level MaxSim Top-15<br/>Exact Winning Span Extraction"]
+        M1["3B-Sent Natural Sentence Split\nFP16 Packed Spans + Char Offsets"] --> M2["Sentence-Level MaxSim Top-15\nExact Winning Span Extraction"]
     end
 
     subgraph HIST["Chat History Store"]
-        H1["#2 Semantic Breakpoint Chunking<br/>Split inside 20-min window on cos < 0.40"] --> H2["Physically Isolated 0.75*v_u + 0.25*v_a<br/>+ Continuity-Gated AI Sub-Lane Top-15"]
+        H1["Semantic Breakpoint Chunking\nSplit 20-min window when cos below 0.40"] --> H2["Physically Isolated 0.75 u + 0.25 a\nContinuity-Gated AI Sub-Lane Top-15"]
     end
 
     E --> M2
     E --> H2
-    M2 --> G{"Margin-Gated Skip?<br/>Top1 >= 0.78 & Gap >= 0.14"}
-    G -- "Yes (0 ms)" --> OUT["RRF Fusion & Output"]
-    G -- "No" --> RR["Stage-2 Cross-Encoder<br/>kurolace-reranker-tiny (4L, 23.2MB INT8)<br/>Length-Sorted micro-batch=4, 120s Idle Evict"]
+    M2 --> G{"Margin-Gated Skip?\nTop1 ≥ 0.78 and Gap ≥ 0.14"}
+    G -- "Yes (0 ms)" --> OUT["RRF Fusion and Output"]
+    G -- "No" --> RR["Stage-2 Cross-Encoder\nkurolace-reranker-tiny 23.2MB INT8\nLength-Sorted batch=4, 120s Idle Evict"]
     H2 --> RR
-    RR --> FP["Calibrated Logit FP Gate<br/>Drop pure-semantic logit < -2.0"]
+    RR --> FP["Calibrated Logit FP Gate\nReject pure-semantic logit below -2.0"]
     FP --> OUT
 ```
 
-### 2. 训练与蒸馏配方（Training Recipe）
+<details>
+<summary><b>点击展开：双师蒸馏配方、四路损失函数、Layer-12 串味证伪实验</b></summary>
+
+### 1. 训练与蒸馏配方（Training Recipe）
 
 - **Stage-1 `kurolace-embed-base-zh-v1`（`bge-base-zh-v1.5` 12L 768d）**：
   - **双教师联合蒸馏**：`Qwen/Qwen3-Reranker-4B`（65%）+ `BAAI/bge-reranker-v2-m3`（35%）对 4-way 困难负例候选列表打分（112,000 教师对），按「口语叙事 / 情绪心理 / 长对话上下文 / 复合记忆」4 桶均衡采样。
@@ -127,7 +127,7 @@ flowchart LR
   - **四路联合损失**：4-Way Listwise KL（`T=2.0`）+ Gap-Weighted Pairwise RankNet + Calibrated Pointwise SmoothL1（保留 `[-6, +6]` 绝对刻度用于 FP Gate）+ LCQMC Auxiliary BCE（`T=2.0`）。
   - **融合权重（z-norm 域内）**：长期记忆 `3B-Sent` 推荐 `0.40 * z(Bi) + 0.60 * z(RR)`；历史对话推荐 `0.45 * z(Bi) + 0.55 * z(RR)`。
 
-### 3. 我们亲手证伪放弃的路线（Ablation & Red-Team Findings）
+### 2. 我们亲手证伪放弃的路线（Ablation & Red-Team Findings）
 
 - **单次前向 Layer-12 切多向量不可行（Intra-Doc Bleed）**：实测 12 层双向自注意力末层同文档句间平均余弦高达 **`0.9446`**（Layer-10 仍有 `0.8553`），隐藏态严重串味。
 - **单次 User+AI 拼接的注意力淹没**：64 字 User + 304 字 AI 单次前向使 Exam 1 Ctx MRR 从 `0.6839` 暴跌至 **`0.4994`**（`-0.1845`）；物理分离 `0.75*v_u + 0.25*v_a` 实际墙钟耗时仅 `1.34×`。
