@@ -48,13 +48,14 @@
 
 ### 1. 三件套模型怎么选？（全 INT8 ONNX，手机/电脑 CPU 直接跑）
 
-| 模型名称 | 角色定位 | 体积（解压 / ZIP） | 桌面 4 线程耗时 | 下载直链（v1.0.0） |
+| 模型名称 | 角色定位 | 体积（INT8 / ZIP） | 桌面 4 线程耗时 | 下载直链（v1.0.0） |
 | :--- | :--- | :---: | :---: | :---: |
-| **`kurolace-embed-small-zh-v1`** | 初版极速轻量粗排（512 维） | `22.9 MB` / `17.1 MB` | `~1.8 ms / 句` | [下载 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) |
-| **`kurolace-embed-base-zh-v1`** | **主力高精度粗排**（768 维 QAT-8） | `98.0 MB` / `83.6 MB` | `~10.0 ms / 句` | [下载 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) |
-| **`kurolace-reranker-tiny-zh-v1`** | **迷你精排 + 防误触门控**（4 层） | `23.2 MB` / `17.3 MB` | `42.7 ms`（15 记忆句）<br>`68.2 ms`（15 对话段） | [下载 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) |
+| **`kurolace-embed-small-zh-v1`** | 初版极速轻量粗排（512 维） | `22.9 MB` / `17.1 MB` | `~1.8 ms / 句` | [GitHub ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1) |
+| **`kurolace-embed-base-zh-v1`** | **主力高精度粗排**（768 维 QAT-8） | `98.0 MB` / `83.6 MB` | `~10.0 ms / 句` | [GitHub ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-reranker-tiny-zh-v1`** | **迷你精排 + 防误触门控**（4 层） | `23.2 MB` / `17.3 MB` | `42.7 ms`（15 记忆句）<br>`68.2 ms`（15 对话段） | [GitHub ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1) |
 
-> 全部权重与完整性校验文件（[SHA256SUMS.txt](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/SHA256SUMS.txt)）托管在 [GitHub Releases v1.0.0](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0)（不占 Git 仓库体积、不限下载流量），每个压缩包内均配齐 `model_quantized.onnx`、`vocab.txt` 与 `config.json`。
+> - **手机端 / 轻量 INT8 压缩包**：托管在 [GitHub Releases v1.0.0](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0)（附 [SHA256SUMS.txt](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/SHA256SUMS.txt) 校验码）。
+> - **完整 PyTorch `safetensors` + ONNX FP16 + ONNX INT8**：均已托管至 [HuggingFace (`kurolace`)](https://huggingface.co/kurolace)，支持 `sentence-transformers` / `transformers` 一行代码直接加载！
 
 ### 2. 专为陪伴式 AI 打磨的实操精排方案
 

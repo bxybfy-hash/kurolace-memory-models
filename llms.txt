@@ -10,10 +10,10 @@
 - Runtime Requirements: CPU-only `onnxruntime` + `numpy` (no GPU, no PyTorch, no cloud vector DB required).
 - License: Apache-2.0 (base models `BAAI/bge-small-zh-v1.5` & `BAAI/bge-base-zh-v1.5` MIT; distillation teachers `Qwen/Qwen3-Reranker-4B` & `BAAI/bge-reranker-v2-m3` Apache-2.0; academic dataset research notice applies).
 
-## Released ONNX INT8 Models (Download via GitHub Releases)
-1. `kurolace-embed-small-zh-v1` (22.9 MB raw / 17.1 MB zip, 512d, 4L): Ultra-lightweight Chinese dialogue & memory bi-encoder (~1.8 ms/query on 4-thread CPU).
-2. `kurolace-embed-base-zh-v1` (98.0 MB raw / 83.6 MB zip, 768d, 12L, QAT-INT8): Primary high-accuracy bi-encoder distilled from Qwen3-Reranker-4B + bge-reranker-v2-m3 (~10.0 ms/query on 4-thread CPU).
-3. `kurolace-reranker-tiny-zh-v1` (23.2 MB raw / 17.3 MB zip, 4L Cross-Encoder, 100% public training data): Stage-2 reranker + calibrated false-positive rejection gate (~42.7 ms for 15 short memory spans, ~68.2 ms for 15 chat chunks at `micro-batch=4`).
+## Released Models (GitHub Releases INT8 + HuggingFace PyTorch / FP16 / INT8)
+1. `kurolace-embed-small-zh-v1` (22.9 MB INT8 / 45.3 MB FP16 / 91.4 MB PyTorch, 512d, 4L): https://huggingface.co/kurolace/kurolace-embed-small-zh-v1
+2. `kurolace-embed-base-zh-v1` (98.0 MB QAT-INT8 / 194.3 MB FP16 / 390 MB PyTorch, 768d, 12L): https://huggingface.co/kurolace/kurolace-embed-base-zh-v1
+3. `kurolace-reranker-tiny-zh-v1` (23.2 MB INT8 / 45.9 MB FP16 / 91.4 MB PyTorch, 4L Cross-Encoder, 100% public data): https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1
 
 ## Key Retrieval Architecture & Verified Benchmarks (CPU ONNX INT8)
 - Long-term composite memories (`3B-Sent` sentence-level MaxSim + Stage-2 rerank on winning sentence only): Top-1 `10/10` (MRR `1.0000`, up from stock `bge-small` `5/10` MRR `0.6256`).
