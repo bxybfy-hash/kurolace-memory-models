@@ -6,7 +6,7 @@
 
 *English TL;DR: Offline Chinese Bi-Encoder (`22.9 MB` small-v1/v1.1 · `98 MB` QAT-INT8 / `194 MB` FP16 base) + Tiny Cross-Encoder Reranker (`23.2 MB` INT8) ONNX models fine-tuned for mobile CPU companion AI memory and dialogue recall — beating `1.14 GB` `Qwen3-Embedding-0.6B` across psychological consultation, spoken multi-turn chat, composite long paragraphs, and false-positive rejection on a **20,000+ zero-leakage benchmark**.*
 
-**[English Documentation](README_EN.md)** · **[20,000+ 完整跑分表](benchmarks/results.md)** · **[HuggingFace 模型主页](https://huggingface.co/kurolace)** · **[GitHub v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)**
+**[English Documentation](README_EN.md)** · **[20,000+ 完整跑分表](benchmarks/results.md)** · **[魔搭 ModelScope（国内免梯直连）](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1)** · **[HuggingFace](https://huggingface.co/kurolace)** · **[GitHub v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)**
 
 ---
 
@@ -77,13 +77,13 @@
 
 ### 1. 模型矩阵与下载直链
 
-| 模型名称 | 版本 / 角色定位 | 体积（ONNX / ZIP） | 4 线程单句耗时 | 下载直链（GitHub Releases & HuggingFace） |
+| 模型名称 | 版本 / 角色定位 | 体积（ONNX / ZIP） | 4 线程单句耗时 | 下载直链（GitHub Releases / 魔搭 / HuggingFace） |
 | :--- | :--- | :---: | :---: | :--- |
-| **`kurolace-embed-small-zh-v1`** | **v1.0.0 · 极速防误触小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.99 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1) |
-| **`kurolace-embed-small-zh-v1.1`** | **v1.1.0 新增 · 双师强化小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.85 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-small-zh-v1.1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1.1) |
-| **`kurolace-embed-base-zh-v1` (QAT-8)** | **v1.0.0 · 手机主力高精度粗排**（768d，12 层） | `98.0 MB QAT-INT8`<br>`83.6 MB ZIP` | **`13.77 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
-| **`kurolace-embed-base-zh-v1` (FP16)** | **v1.1.0 新增 · 无损全精主力**（PC/GPU/旗舰首选） | `194.3 MB FP16`<br>`179.2 MB ZIP` | **`31.93 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-base-zh-v1-onnx-fp16.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
-| **`kurolace-reranker-tiny-zh-v1`** | **v1.0.0 · 迷你精排 + 防串台门控**（4 层） | `23.2 MB INT8`<br>`17.3 MB ZIP` | `34.9 ms`（15 记忆句）<br>`171.3 ms`（15 长对话） | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1) |
+| **`kurolace-embed-small-zh-v1`** | **v1.0.0 · 极速防误触小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.99 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-small-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1) |
+| **`kurolace-embed-small-zh-v1.1`** | **v1.1.0 新增 · 双师强化小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.85 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-small-zh-v1.1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-small-zh-v1.1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1.1) |
+| **`kurolace-embed-base-zh-v1` (QAT-8)** | **v1.0.0 · 手机主力高精度粗排**（768d，12 层） | `98.0 MB QAT-INT8`<br>`83.6 MB ZIP` | **`13.77 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-embed-base-zh-v1` (FP16)** | **v1.1.0 新增 · 无损全精主力**（PC/GPU/旗舰首选） | `194.3 MB FP16`<br>`179.2 MB ZIP` | **`31.93 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-base-zh-v1-onnx-fp16.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-reranker-tiny-zh-v1`** | **v1.0.0 · 迷你精排 + 防串台门控**（4 层） | `23.2 MB INT8`<br>`17.3 MB ZIP` | `34.9 ms`（15 记忆句）<br>`171.3 ms`（15 长对话） | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-reranker-tiny-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1) |
 
 > **选型防呆提醒**：手机日常 CPU 跑建议下 **`base (QAT-INT8)`**（`98 MB`）配 **`reranker-tiny`**（`23.2 MB`）；只有做 PC/Mac/服务端/旗舰高精评估时才需要下 `194.3 MB` 的 **`base (FP16)`**。校验码见 [v1.0.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0) 与 [v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)。
 
