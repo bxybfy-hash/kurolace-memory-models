@@ -33,8 +33,11 @@ class KurolaceBiEncoder:
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = threads
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        onnx_path = os.path.join(model_dir, "model_quantized.onnx")
+        if not os.path.isfile(onnx_path):
+            onnx_path = os.path.join(model_dir, "model_fp16.onnx")
         self.sess = ort.InferenceSession(
-            os.path.join(model_dir, "model_quantized.onnx"),
+            onnx_path,
             sess_options=opts,
             providers=["CPUExecutionProvider"],
         )
@@ -163,15 +166,24 @@ def main():
     )
     args = parser.parse_args()
     base_dir = os.path.abspath(args.models_dir)
+    v11_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "release_assets_v1.1"))
 
     rr = KurolaceTinyReranker(os.path.join(base_dir, "kurolace-reranker-tiny-zh-v1"))
-    for emb_name in ("kurolace-embed-small-zh-v1", "kurolace-embed-base-zh-v1"):
-        emb_dir = os.path.join(base_dir, emb_name)
-        if os.path.isfile(os.path.join(emb_dir, "model_quantized.onnx")):
+    for emb_name in ("kurolace-embed-small-zh-v1", "kurolace-embed-small-zh-v1.1", "kurolace-embed-base-zh-v1"):
+        candidates = [os.path.join(base_dir, emb_name), os.path.join(v11_dir, emb_name)]
+        emb_dir = next(
+            (
+                d
+                for d in candidates
+                if os.path.isfile(os.path.join(d, "model_quantized.onnx")) or os.path.isfile(os.path.join(d, "model_fp16.onnx"))
+            ),
+            None,
+        )
+        if emb_dir is not None:
             bi = KurolaceBiEncoder(emb_dir)
             demo_composite_memory_retrieval(bi, rr, emb_name)
         else:
-            print(f"[SKIP] {emb_dir} not found — unpack model_quantized.onnx from Releases first.")
+            print(f"[SKIP] {emb_name} not found — unpack model_quantized.onnx or model_fp16.onnx from Releases first.")
 
 
 if __name__ == "__main__":

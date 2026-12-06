@@ -1,6 +1,7 @@
 # Do NOT commit large binary model files or release archives into git history.
 # Upload files inside `release_assets/` to GitHub Releases / HuggingFace / ModelScope instead!
 release_assets/
+release_assets_v1.1/
 *.onnx
 *.onnx.data
 *.zip

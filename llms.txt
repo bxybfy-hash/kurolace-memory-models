@@ -1,33 +1,39 @@
 # Kurolace Memory Models (llms.txt)
 
-> Offline Chinese on-device embedding and tiny Cross-Encoder reranker models (ONNX INT8) built for mobile CPU companion AI long-term memory and multi-turn dialogue recall — zero cloud vector DB dependency.
+> Offline Chinese on-device embedding and tiny Cross-Encoder reranker models (ONNX INT8 & FP16) built for mobile CPU companion AI long-term memory and multi-turn dialogue recall — zero cloud vector DB dependency.
 
 ## Summary
 - Project: Kurolace Memory Models (`bxybfy-hash/kurolace-memory-models`)
 - Repository: https://github.com/bxybfy-hash/kurolace-memory-models
-- Releases (ONNX INT8 downloads): https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0
+- Releases:
+  - v1.0.0 (`small-v1` INT8, `base-qat` INT8, `reranker-tiny` INT8): https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0
+  - v1.1.0 (`base` FP16 ONNX, `small-v1.1` Dual-Teacher INT8, 20k+ Zero-Leakage Benchmarks): https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0
 - Primary Use Cases: Mobile CPU / Android offline AI memory retrieval, Companion AI (DeepSeek / Gemini / Claude / local LLM frontends), private local RAG, Chinese conversational recall, false-positive recall gating.
 - Runtime Requirements: CPU-only `onnxruntime` + `numpy` (no GPU, no PyTorch, no cloud vector DB required).
 - License: Apache-2.0 (base models `BAAI/bge-small-zh-v1.5` & `BAAI/bge-base-zh-v1.5` MIT; distillation teachers `Qwen/Qwen3-Reranker-4B` & `BAAI/bge-reranker-v2-m3` Apache-2.0; academic dataset research notice applies).
 
-## Released Models (GitHub Releases INT8 + HuggingFace PyTorch / FP16 / INT8)
-1. `kurolace-embed-small-zh-v1` (22.9 MB INT8 / 45.3 MB FP16 / 91.4 MB PyTorch, 512d, 4L): https://huggingface.co/kurolace/kurolace-embed-small-zh-v1
-2. `kurolace-embed-base-zh-v1` (98.0 MB QAT-INT8 / 194.3 MB FP16 / 390 MB PyTorch, 768d, 12L): https://huggingface.co/kurolace/kurolace-embed-base-zh-v1
-3. `kurolace-reranker-tiny-zh-v1` (23.2 MB INT8 / 45.9 MB FP16 / 91.4 MB PyTorch, 4L Cross-Encoder, 100% public data): https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1
+## Released Models (GitHub Releases + HuggingFace PyTorch / FP16 / INT8)
+1. `kurolace-embed-small-zh-v1` (22.9 MB INT8 / 45.3 MB FP16 / 91.4 MB PyTorch, 512d, 4L): https://huggingface.co/kurolace/kurolace-embed-small-zh-v1 — Fastest (1.99 ms CPU 4T) and #1 Cross-Topic FP-Gate (`TPR@FPR5% = 27.00%`, ROC-AUC `0.7337`).
+2. `kurolace-embed-small-zh-v1.1` (22.9 MB INT8 / 45.3 MB FP16 / 91.4 MB PyTorch, 512d, 4L): https://huggingface.co/kurolace/kurolace-embed-small-zh-v1.1 — Dual-teacher upgraded 23 MB model (`PsyQA 63.20%`, `LCCC 22.91%`, `NaturalConv 27.63%`, `D7 1,500-pool 66.39%` — outperforms 1.14 GB `Qwen3-Embedding-0.6B` FP16 on PsyQA and composite paragraphs!).
+3. `kurolace-embed-base-zh-v1` (98.0 MB QAT-INT8 / 194.3 MB FP16 / 390 MB PyTorch, 768d, 12L): https://huggingface.co/kurolace/kurolace-embed-base-zh-v1 — Primary high-accuracy model (`FP16 ONNX cos=0.999999` vs PyTorch).
+4. `kurolace-reranker-tiny-zh-v1` (23.2 MB INT8 / 45.9 MB FP16 / 91.4 MB PyTorch, 4L Cross-Encoder, 100% public data): https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1 — #1 on LCQMC HardTrap (`981` adversarial pairs, ROC-AUC `0.7164`), pushes PsyQA to `74.40%` (`R@5 85.60%`) and NaturalConv to `30.93%` (`R@5 60.70%`).
 
-## Key Retrieval Architecture & Verified Benchmarks (CPU ONNX INT8)
-- Long-term composite memories (`3B-Sent` sentence-level MaxSim + Stage-2 rerank on winning sentence only): Top-1 `10/10` (MRR `1.0000`, up from stock `bge-small` `5/10` MRR `0.6256`).
-- Unseen future multi-turn dialogue recall (physically isolated `0.75*v_user + 0.25*v_ai` + `#2` semantic breakpoint chunking + Stage-2 rerank): Top-1 `61.5%` / Top-5 `84.6%` / MRR `0.7234` (up from stock `46.2%` / `73.1%`).
-- Public Chinese benchmarks: NaturalConv R@1 `37.0%` (vs stock `21.0%`), SoulChat R@1 `20.0%` (vs `11.7%`), PsyQA R@1 `84.3%` (vs `70.3%`).
-- Topic-switch / false-positive rejection gate: ROC-AUC `0.9426` (vs stock `0.8859`, reject pure-semantic candidates with `logit < -2.0`).
+## Verified 20,000+ Zero-Leakage Benchmarks (Strict 0% Train Overlap, Official Instruct for Qwen3-0.6B)
+- D1 PsyQA Untouched (1,500×1,500): `kurolace-base FP16` `71.33%` T->Story / `72.40%` Doc->Advice (`QAT-INT8`: `70.13% / 69.73%`; `Base+TinyRR`: `74.40% R@1 / 85.60% R@5`) vs `Qwen3-0.6B FP16` (`58.20% / 61.93%`) and `stock-bge-base` (`56.53% / 54.60%`).
+- D2 SoulChat Test (2,000×2,000): `kurolace-base FP16` `3.80%` / `QAT-INT8 + User-Iso(0.75/0.25)` `5.45%` (`R@5 11.15%`, `+45%` relative) vs `Qwen3-0.6B FP16` (`2.40%`).
+- D3 Colloquial & Long Dialogue: LCCC (`1,074`) `26.35%` FP16 / `26.16%` QAT vs Qwen3-FP16 `17.97%`; NaturalConv (`514`) `31.32%` FP16 / `30.93%` (`R@5 60.70%`) Iso+TinyRR vs Qwen3-FP16 `21.79%`.
+- D4 LCQMC HardTrap (981 adversarial high-overlap traps): `kurolace-reranker-tiny` `0.7164` ROC-AUC (#1 overall vs Qwen3-FP16 `0.6667`, Qwen3-INT8 `0.6134`).
+- D5 Cross-Topic FP-Gate (1,200): `kurolace-small-v1` `27.00% TPR@FPR5%`, `kurolace-base QAT` `25.50%`, `FP16` `24.17%` (`0.7415` AUC) vs `Qwen3-FP16` `12.67%`, `stock-bge-small` `8.17%`.
+- D6 Companion 8-Domain Low-Overlap Recall (128×368, AvgCharJacc 0.094): `kurolace-base FP16` `75.00% R@1` / `92.19% R@5`, `QAT-INT8` `68.75% R@1 / 94.53% R@5` vs `Qwen3-0.6B FP16` `78.91%` (which collapses `-13.3%` in `INT8` to `65.62%`).
+- D7 / P1 Composite Multi-Fact Paragraphs (N=1,500 w/ 120 Siblings): Whole `71.67%` QAT / `72.78%` FP16 (vs Qwen3-FP16 `56.94%`) -> `3B-Sent` **`86.11% R@1 / 94.44% R@5`** (`SQ8 85.83%`, `Margin-Gated Skip` skips `41.1%–48.0%`).
+- P4 CPU 4-Thread Latency: `small-v1.1` `1.85 ms`, `small-v1` `1.99 ms`, `base-qat` `13.77 ms`, `base-fp16` `31.93 ms` vs `Qwen3-0.6B INT8` `66.23 ms`; `TinyRR 15x45ch` `b4 = 34.9 ms`.
 
-## Key Repository Files
-- `README.md`: Bilingual overview, beginner-friendly explanation of Bi-Encoder vs Cross-Encoder, mobile deployment guide, and full technical specs.
-- `benchmarks/results.md`: Detailed benchmark tables, `batch=1/4/15` latency comparisons, and ablation disproof of Layer-12 single-pass multi-vector pooling.
-- `examples/quickstart_onnx.py`: Runnable zero-PyTorch ONNX demo for all 3 models.
-- `examples/bert_tokenizer.py`: Pure-Python HuggingFace-exact BERT WordPiece tokenizer (preserves Chinese/ASCII punctuation + supports pair encoding).
+## Key Repository Files (Human & Agent Accessible)
+- `README.md`: Headline 20,000+ summary table, `v1` vs `v1.1` comparison, beginner guide, and architecture overview.
+- `benchmarks/results.md`: Complete 9-model × 7-dimension tables, subdomain breakdowns, P1–P4 pipeline ablations, and latency figures.
+- `benchmarks/reports/mega_benchmark_report.json`: Raw machine-readable JSON for all models, dimensions D1–D7, and pipeline P1–P4 results.
+- `benchmarks/reports/qwen3_fp16_full_report.json`: Raw machine-readable JSON for full-precision PyTorch FP16 `Qwen/Qwen3-Embedding-0.6B`.
+- `examples/quickstart_onnx.py`: Runnable zero-PyTorch ONNX demo (auto-supports `model_quantized.onnx` & `model_fp16.onnx`).
+- `examples/bert_tokenizer.py`: Pure-Python HuggingFace-exact BERT WordPiece tokenizer.
 - `examples/sentence_splitter.py`: `3B-Sent` natural sentence splitter for composite memories.
 - `models/*/config.json` & `vocab.txt`: Model metadata and 21,128-token Chinese BERT vocab.
-
-## Search Keywords
-chinese-embedding, chinese-reranker, tiny-reranker, onnx-int8, mobile-cpu, android-ai, on-device-rag, companion-ai, ai-memory, long-term-memory, bge-finetune, qat-int8, cross-encoder, multi-vector, sentence-maxsim, kurolace

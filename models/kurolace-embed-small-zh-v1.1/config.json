@@ -1,0 +1,20 @@
+{
+  "model_name": "kurolace-embed-small-zh-v1.1",
+  "task": "sentence-embedding",
+  "base_model": "BAAI/bge-small-zh-v1.5",
+  "base_license": "MIT",
+  "distillation_teachers": [
+    "Qwen/Qwen3-Reranker-4B",
+    "BAAI/bge-reranker-v2-m3"
+  ],
+  "teacher_license": "Apache-2.0",
+  "architecture": "BertModel (4L, 512h)",
+  "hidden_size": 512,
+  "num_hidden_layers": 4,
+  "vocab_size": 21128,
+  "max_length": 512,
+  "pooling": "cls",
+  "normalize_embeddings": true,
+  "quantization": "dynamic_int8_per_channel",
+  "recommended_use": "Dual-teacher distilled compact bi-encoder (~22.9 MB INT8, 512d). Excels at PsyQA (+10.7% vs v1), LCCC/NaturalConv recall, and multi-fact paragraphs (+16.7% vs v1)."
+}

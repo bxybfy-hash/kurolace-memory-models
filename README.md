@@ -2,13 +2,40 @@
 
 > **都在搞 Coding，我必须要照顾一下我们不多的大肥鱼（DeepSeek）、吉木乃（Gemini）还有 Claude 等等哈哈哈！**
 >
-> **彻底摆脱云端向量库依赖，直接转为手机 CPU 本地硬跑**——这是一套专为**陪伴式 AI 长期记忆与历史对话联想**微调的中文端侧轻量模型三件套（23 MB 轻量粗排 + 98 MB 主力粗排 + 23 MB 迷你精排，全 INT8 ONNX）。不用买云端服务器、不怕接口挂掉、零显卡纯手机离线几十毫秒跑完，让真正陪你聊天的 AI 拥有一颗“记得住细节、接得住伏笔、还不乱串台”的好脑子。
+> **彻底摆脱云端向量库依赖，直接转为手机 CPU 本地硬跑**——这是一套专为**陪伴式 AI 长期记忆与历史对话联想**微调的中文端侧轻量模型系列（`22.9 MB` 极速/强化双小粗排 + `98 MB` QAT-INT8 / `194.3 MB` FP16 主力粗排 + `23.2 MB` 迷你精排）。不用买云端服务器、不怕接口挂掉、零显卡纯手机离线十几毫秒跑完，让真正陪你聊天的 AI 拥有一颗“记得住细节、接得住伏笔、还不乱串台”的好脑子。
 
-*English TL;DR: Lightweight offline Chinese Bi-Encoder (`23 MB` / `98 MB` QAT-INT8) + Tiny Cross-Encoder Reranker (`23 MB` INT8) ONNX models fine-tuned for on-device mobile CPU companion AI long-term memory and multi-turn dialogue recall.*
+*English TL;DR: Offline Chinese Bi-Encoder (`22.9 MB` small-v1/v1.1 · `98 MB` QAT-INT8 / `194 MB` FP16 base) + Tiny Cross-Encoder Reranker (`23.2 MB` INT8) ONNX models fine-tuned for mobile CPU companion AI memory and dialogue recall — beating `1.14 GB` `Qwen3-Embedding-0.6B` across psychological consultation, spoken multi-turn chat, composite long paragraphs, and false-positive rejection on a **20,000+ zero-leakage benchmark**.*
 
 ---
 
-## 一、给小白看的白话导读：这几个模型到底干嘛用？价值在哪？
+## 一、核心战报总览（20,000+ 零泄露样本 · 直面 `Qwen3-Embedding-0.6B` 全精度/量化版）
+
+先亮硬家伙：**所有评测均与训练集严格 0 句重叠，对比组 `Qwen3-Embedding-0.6B` 严格按官方要求在查询侧加上 `Instruct: Given a web search query...` + `padding_side='left'` + `last_token_pool`**。完整 9 模型多维度表与 JSON 原始报告见 **[benchmarks/results.md](benchmarks/results.md)**（或直读机器可读数据：[mega_benchmark_report.json](benchmarks/reports/mega_benchmark_report.json) · [qwen3_fp16_full_report.json](benchmarks/reports/qwen3_fp16_full_report.json)）。
+
+| 模型 / 方案（体积） | 心理叙事<br>`PsyQA 1500`<br>(T→Story / Adv) | 多轮共情<br>`SoulChat`<br>(`2000`) | 长对话 / 口语<br>`NaturalConv` / `LCCC`<br>(`514` / `1074`) | 词面陷阱<br>`HardTrap`<br>(`981` AUC) | 防串台拦截<br>`FP-Gate 1200`<br>(`TPR@FPR5%`) | 零重叠 8 领域<br>`D6 128×368`<br>(`R@1` / `R@5`) | 复合长段<br>`D7 1500 池`<br>(`R@1` / `R@5`) | 4 线程 CPU<br>单句延迟<br>(`p50`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Stock `bge-small` (22.9M INT8) | 54.6% / 52.9% | 2.20% | 20.8% / 18.4% | 0.6372 | 8.17% | 59.4% / 80.5% | 56.1% / 69.2% | `3.38 ms` |
+| `kurolace-small-v1` (22.9M INT8) | 52.5% / 45.1% | 3.25% | 26.5% / 20.8% | 0.6433 | **27.00%** *(全场#1)* | 53.9% / 79.7% | 49.7% / 64.2% | **`1.99 ms`** |
+| **`kurolace-small-v1.1`** (22.9M INT8) | **63.2%** / 58.5% | 2.85% | **27.6% / 22.9%** | 0.6033 | 20.17% | 60.2% / 78.9% | **66.4%** / 75.0% | **`1.85 ms`** |
+| Stock `bge-base` (98.1M INT8) | 56.5% / 54.6% | 2.05% | 19.5% / 16.8% | 0.6130 | 14.83% | 72.7% / 91.4% | 59.7% / 71.7% | `9.65 ms` |
+| `Qwen3-0.6B` (585.1M ONNX INT8) | *56.8% (500切片)* | *4.40% (500)* | 20.8% / *22.4%(500)* | 0.6134 | 15.33% | 65.6% / 85.2% | *57.8% (480池)* | `66.23 ms` |
+| `Qwen3-0.6B` (~1.14G 原精 FP16) | 58.2% / 61.9% | 2.40% | 21.8% / 18.0% | 0.6667 | 12.67% | **78.9%** / 93.8% | 56.9% / 73.1% | *(需 GPU)* |
+| **`kurolace-base` (98.0M QAT-8)** | **70.1% / 69.7%** | **3.75%** | **30.0% / 26.2%** | 0.5720 | **25.50%** | 68.8% / **94.5%** | **71.7%** / 78.6% | **`13.77 ms`** |
+| **`kurolace-base` (194.3M FP16)** | **71.3% / 72.4%** | **3.80%** | **31.3% / 26.4%** | 0.5925 | 24.17% | **75.0%** / 92.2% | **72.8%** / 81.7% | **`31.93 ms`** |
+| **`+ 配套架构` (`3B-Sent` / `User-Iso` / `TinyRR`)** | **74.4% / 85.6% R@5**<br>*(Base+TinyRR)* | **5.45% / 11.2%**<br>*(User-Iso)* | **30.9% / 60.7% R@5**<br>*(Iso+TinyRR)* | **0.7164**<br>*(TinyRR 全场#1)* | **23.33%–27.0%**<br>*(TinyRR+Base)* | **97.7% R@24**<br>*(Kotlin 实测)* | **86.1% / 94.4% R@5**<br>*(3B-Sent · SQ8 85.8%)* | `+34.9 ms`<br>*(Skip 41–48%)* |
+
+> **一句话读懂这张表（详细数据见 [benchmarks/results.md](benchmarks/results.md)）：**
+> 1. **小模型干翻 0.6B 大模型（垂直场景优势显著）**：只有 `194 MB`（**1/6 体积**）的 `kurolace-base FP16` 与 `98 MB` `QAT-INT8`（**1/12 体积**），在 **PsyQA 心理咨询（`+13.1%`）**、**SoulChat 共情（`+58%` 相对提升）**、**NaturalConv/LCCC 日常聊天（`+8%~+9.5%`）**、**D5 同误报防串台拦截（`~2×`）** 与 **D7 1,500 条复合长段（`+15.8%`）** 上**全面反超 `1.14 GB` 原精版 `Qwen3-Embedding-0.6B`**；连 `22.9 MB` 的 **`kurolace-small-v1.1`** 在 PsyQA（`63.2%`）和长段记忆（`66.4%`）上都赢过 1.14 GB Qwen3！
+> 2. **端侧压缩不崩盘**：`Qwen3-0.6B` 一旦量化成手机侧 `INT8`（585 MB）在 8 领域记忆 D6 上暴跌 `-13.3%`（`78.9% → 65.6%`）；而我们的 **`kurolace-base QAT-INT8 (98 MB)`** 死死咬住 `94.5% R@5`，`SQ8` 再把向量内存砍成 **1/4** 几乎零损失（MAE `0.0006`）。
+> 3. **好马配好鞍（配套工程架构决定生死）**：1,500 条“多事实混写+兄弟干扰句”复合长记忆里，整段向量直接被稀释；靠咱们的 **`3B-Sent` 句级 MaxSim** 直接拉到 **`86.1% R@1 / 94.4% R@5`**，加 **`Margin-Gated Skip`** 免算 **`41%–48%`** 精排调用！
+>
+> **简单来说**：我们的模型以及「粗排 + `3B-Sent` + `TinyRR`」这套组合，在体积与性能开销**远远低于 `Qwen3-Embedding-0.6B` 等通用大模型**（`22.9–194 MB` vs `585 MB–1.14 GB`，CPU 推理快 **2×–33×**）的情况下，依然实现了在陪伴式 AI 核心垂直场景（心理倾诉、多轮共情与闲聊、长段多事实回忆、防串台拦截）的**全面反超**，是手机与本地陪伴式 AI 记忆库的好选择。
+>
+> **完整测试文件与原始数据 JSON 已在仓库里存有，欢迎直接下载或点击查阅**：[benchmarks/results.md](benchmarks/results.md) · [mega_benchmark_report.json](benchmarks/reports/mega_benchmark_report.json) · [qwen3_fp16_full_report.json](benchmarks/reports/qwen3_fp16_full_report.json)
+
+---
+
+## 二、给小白看的白话导读：这几个模型到底干嘛用？价值在哪？
 
 ### 1. 为什么做这件事？
 
@@ -36,129 +63,112 @@
   - 它不负责大海捞针，只负责把粗排海选出来的 **15 条候选** 拿过来复审。
   - 它会把“你刚才说的话”和“候选记忆”**拼在一起逐字逐句细看**，重新打分：
     1. 把真正戳中你心坎的那条记忆稳稳顶到 **第 1 名**；
-    2. 把粗排误捞出来的无关噪音**直接一脚踢出门外**，防止 AI 乱串台。
+    2. 把粗排误捞出来的无关噪音（以及字面像但意思反的 `HardTrap` 陷阱）**直接一脚踢出门外**，防止 AI 乱串台。
 
 > **一句话带走**：**粗排负责快而全地把回忆捞上来，精排负责准而狠地挑第一名并拦住瞎联想**——两兄弟联手，在手机 CPU 上几十毫秒就搞定。
 
 ---
 
-## 二、我们的实操：手机轻量化运行下，微调 + 流程优化如何盘活陪伴式 AI 记忆库？
+## 三、模型全家桶与选型指南（含 **`v1.1.0`** 新增双师小粗排 & Base FP16）
 
-光下个通用开源模型直接硬套，在陪伴式 AI 里其实很容易水土不服（通用模型大多为百科问答、网页搜索训练，不懂日常碎碎念和情绪隐喻）。在手机算力和内存都极其有限的前提下，我们靠**「针对性微调」+「贴合聊天的检索流程」**双管齐下，让记忆库的实战表现上了一个大台阶。
+### 1. 模型矩阵与下载直链
 
-### 1. 三件套模型怎么选？（全 INT8 ONNX，手机/电脑 CPU 直接跑）
+| 模型名称 | 版本 / 角色定位 | 体积（ONNX / ZIP） | 4 线程单句耗时 | 下载直链（GitHub Releases & HuggingFace） |
+| :--- | :--- | :---: | :---: | :--- |
+| **`kurolace-embed-small-zh-v1`** | **v1.0.0 · 极速防误触小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.99 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1) |
+| **`kurolace-embed-small-zh-v1.1`** | **v1.1.0 新增 · 双师强化小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.85 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-small-zh-v1.1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1.1) |
+| **`kurolace-embed-base-zh-v1` (QAT-8)** | **v1.0.0 · 手机主力高精度粗排**（768d，12 层） | `98.0 MB QAT-INT8`<br>`83.6 MB ZIP` | **`13.77 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-embed-base-zh-v1` (FP16)** | **v1.1.0 新增 · 无损全精主力**（PC/GPU/旗舰首选） | `194.3 MB FP16`<br>`179.2 MB ZIP` | **`31.93 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-base-zh-v1-onnx-fp16.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-reranker-tiny-zh-v1`** | **v1.0.0 · 迷你精排 + 防串台门控**（4 层） | `23.2 MB INT8`<br>`17.3 MB ZIP` | `34.9 ms`（15 记忆句）<br>`171.3 ms`（15 长对话） | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1) |
 
-| 模型名称 | 角色定位 | 体积（INT8 / ZIP） | 桌面 4 线程耗时 | 下载直链（v1.0.0） |
-| :--- | :--- | :---: | :---: | :---: |
-| **`kurolace-embed-small-zh-v1`** | 初版极速轻量粗排（512 维） | `22.9 MB` / `17.1 MB` | `~1.8 ms / 句` | [GitHub ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1) |
-| **`kurolace-embed-base-zh-v1`** | **主力高精度粗排**（768 维 QAT-8） | `98.0 MB` / `83.6 MB` | `~10.0 ms / 句` | [GitHub ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
-| **`kurolace-reranker-tiny-zh-v1`** | **迷你精排 + 防误触门控**（4 层） | `23.2 MB` / `17.3 MB` | `42.7 ms`（15 记忆句）<br>`68.2 ms`（15 对话段） | [GitHub ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) · [HuggingFace](https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1) |
+> **选型防呆提醒**：手机日常 CPU 跑建议下 **`base (QAT-INT8)`**（`98 MB`）配 **`reranker-tiny`**（`23.2 MB`）；只有做 PC/Mac/服务端/旗舰高精评估时才需要下 `194.3 MB` 的 **`base (FP16)`**。校验码见 [v1.0.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0) 与 [v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)。
 
-> - **手机端 / 轻量 INT8 压缩包**：托管在 [GitHub Releases v1.0.0](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0)（附 [SHA256SUMS.txt](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/SHA256SUMS.txt) 校验码）。
-> - **完整 PyTorch `safetensors` + ONNX FP16 + ONNX INT8**：均已托管至 [HuggingFace (`kurolace`)](https://huggingface.co/kurolace)，支持 `sentence-transformers` / `transformers` 一行代码直接加载！
+### 2. 小粗排 `v1` vs `v1.1` 差异直说：不同领域的“偏科强者”
 
-### 2. 专为陪伴式 AI 打磨的实操精排方案
+同为 `22.9 MB` 4 层小模型，`v1.1` 并不简单替代 `v1`——经过 2 万条大样本检验，两兄弟正好是**两条赛道的强者**：
 
-1. **长期记忆：按自然句拆向量 + 精排只看命中的那一句**
-   - 陪伴式 AI 整理出来的长期记忆，经常一条里挤着三四件完全不同的事（过敏史、作息、旧物件、近期计划）。整段压成一个向量，谁都被冲淡。
-   - **实操做法**：只在自然标点（`。！？；\n!?`）处拆成句级向量（绝不切碎语义，短句自动合并）。检索时先按每句取最高分锁定那一句，**再只把命中的那一句喂给 23 MB 精排复核**。
-   - **立竿见影的效果**：101 条含复合长记忆的盲测 Top-1 从原版 `5/10` 直接拉满到 **`10/10` 满分（MRR `1.0000`）**，同时精排输入缩短 5 倍、在手机 CPU 上快到飞起。
-
-2. **历史聊天联想：用户和 AI 物理分离 + 20 分钟内话题突变自动切开**
-   - 陪伴式聊天里经常是“用户发 20 字吐槽，AI 回 300 字长篇安慰”。拼在一起算向量，用户原意直接被淹没。
-   - **实操做法**：用户发言和 AI 回复**分开编码，按 `0.75 用户 + 0.25 助手` 融合**；同时在 20 分钟场景窗口里检测相邻用户发言，发现无共用词且话题突变就自动断开，不再把两件事糊成一团。
-   - **立竿见影的效果**：未来全新对话的联想命中率（带上下文 Top-1）从原版 `46.2%` 跃升至 **`61.5%`**（Top-5 达到 **`84.6%`**）。
-
-3. **死磕手机端轻量化：快、省内存、还不拖慢聊天**
-   - **高置信 0 耗时跳过**：粗排第一名已经遥遥领先（`>= 0.78` 且领先第二名 `>= 0.14`）时，直接放行、跳过精排；
-   - **长度排序 `batch=4` + 闲置 120 秒自动卸载**：精排模型按需懒加载、2 分钟没人用自动释放常驻内存；
-   - **SQ8 内存压缩**：常驻向量压成 INT8，内存直接降到 **1/4**（5,000 段聊天向量仅占 ~3.8 MB）；
-   - **高精度防误触闸门**：纯语义命中但精排分数低于 `-2.0` 的直接拦截，换话题误召回拦截 ROC-AUC 从 `0.8859` 提至 **`0.9426`**。
-
-### 3. 改造前后一目了然（统一 CPU ONNX INT8 盲测）
-
-| 考察场景 | 最初原版 (`bge-small`) | 仅换主力粗排 (`embed-base`) | **完整方案（主力粗排 + 流程优化 + 23MB 精排）** |
-| :--- | :---: | :---: | :---: |
-| **长期记忆 Top-1**（101 条含复合长记忆） | `5/10` | `5/10`（Top-3 `8/10`） | **`10/10` 满分（MRR `1.0000`）** |
-| **未来新对话联想（带上下文 Top-1 / Top-5）** | `46.2%` / `73.1%` | `53.8%` / `80.8%` | **`61.5%` / `84.6%`** |
-| **公开多轮闲聊（NaturalConv Top-1）** | `21.0%` | `34.3%` | **`37.0%`** |
-| **公开共情陪伴（SoulChat Top-1）** | `11.7%` | `16.0%` | **`20.0%`**（接近翻倍） |
-| **公开心理倾诉（PsyQA Top-1）** | `70.3%` | `80.7%` | **`84.3%`** |
-| **换话题误触拦截（ROC-AUC）** | `0.8859` | `0.9107` | **`0.9426`** |
+| 对比维度 | **`kurolace-embed-small-zh-v1`** | **`kurolace-embed-small-zh-v1.1` (双师版)** | 选谁？ |
+| :--- | :---: | :---: | :--- |
+| **核心优势赛道** | **防串台门控 & 多轮情感界限** | **主库大池召回 & 复合长段落抓细节** | 按场景自选 |
+| **PsyQA 心理倾诉 (`1,500`)** | `52.47%` | **`63.20%`** (**`+10.73%`**, 反超 1.14G Qwen3!) | **选 `v1.1`** |
+| **复合长段记忆 (`D7 1,500 池`)** | `49.72%` | **`66.39%`** (**`+16.67%`**, 反超 1.14G Qwen3!) | **选 `v1.1`** |
+| **D3 口语 / 长对话 (`LCCC` / `Nat`)** | `20.76%` / `26.46%` | **`22.91%`** / **`27.63%`** | **选 `v1.1`** |
+| **D6 8 领域零重叠 (`128×368`)** | `53.91%` | **`60.16%`** (**`+6.25%`**) | **选 `v1.1`** |
+| **D5 跨对话防串台 (`TPR@FPR5%`)** | **`27.00%`** *(全场最高! AUC 0.7337)* | `20.17%` *(AUC 0.6959)* | **选 `v1`** |
+| **D2 共情 (`SoulChat`) / 词面陷阱 (`HardTrap`)** | **`3.25%`** / **`0.6433`** | `2.85%` / `0.6033` | **选 `v1`** |
+| **4 线程单句延迟 (`p50`)** | `1.99 ms` | **`1.85 ms`** | 均极快 |
 
 ---
 
-## 三、给技术大佬看的硬核规格与实验细节
+## 四、给技术大佬看的硬核规格与实验细节
 
-### 系统架构（Stage-1 Bi-Encoder + 3B-Sent / Semantic Breakpoint + Stage-2 Tiny Cross-Encoder）
+### 1. 系统架构（Stage-1 Bi-Encoder + 3B-Sent / Semantic Breakpoint + Stage-2 Tiny Cross-Encoder）
 
 ```mermaid
 flowchart LR
-    Q["Turn Query"] --> E["Stage-1 Bi-Encoder\nkurolace-embed-base 768d QAT-INT8\nZero-Copy floatBuffer + SQ8 Cache"]
+    Q["Turn Query"] --> E["Stage-1 Bi-Encoder\nkurolace-embed-base 768d QAT-INT8 / FP16\nZero-Copy floatBuffer + SQ8 Cache"]
 
     subgraph MEM["Long-Term Memory Store"]
         M1["3B-Sent Natural Sentence Split\nFP16 Packed Spans + Char Offsets"] --> M2["Sentence-Level MaxSim Top-15\nExact Winning Span Extraction"]
     end
 
     subgraph HIST["Chat History Store"]
-        H1["Semantic Breakpoint Chunking\nSplit 20-min window when cos below 0.40"] --> H2["Physically Isolated 0.75 u + 0.25 a\nContinuity-Gated AI Sub-Lane Top-15"]
+        H1["Semantic Breakpoint Chunking\nSplit 20-min window when cos below 0.40"] --> H2["Adaptive User/AI Fusion 0.75 u + 0.25 a\nContinuity-Gated AI Sub-Lane Top-15"]
     end
 
     E --> M2
     E --> H2
     M2 --> G{"Margin-Gated Skip?\nTop1 ≥ 0.78 and Gap ≥ 0.14"}
-    G -- "Yes (0 ms)" --> OUT["RRF Fusion and Output"]
+    G -- "Yes (0 ms, skips 41-48%)" --> OUT["RRF Fusion and Output"]
     G -- "No" --> RR["Stage-2 Cross-Encoder\nkurolace-reranker-tiny 23.2MB INT8\nLength-Sorted batch=4, 120s Idle Evict"]
     H2 --> RR
     RR --> FP["Calibrated Logit FP Gate\nReject pure-semantic logit below -2.0"]
     FP --> OUT
 ```
 
+### 2. 配套工程实践的核心收益（完整数据见 [benchmarks/results.md](benchmarks/results.md)）
+
+1. **`3B-Sent` 句级切分治愈长段落“信息稀释 + 中尾部失忆”**：在 1,500 条混合多事实长记忆 + 120 条“前三句全同”兄弟干扰项压测中，整段向量在 `71.67%`，`3B-Sent` 一举把准确率拉到 **`86.11% R@1 / 94.44% R@5`**（Middle 针从 `70.0% → 82.5%`，End 针从 `72.5% → 88.3%`）。
+2. **`SQ8` 压缩省 4 倍内存且几乎零掉点**：在 D1 / D6 / D7 句级全库上，768 维向量从 FP32（3,072B）压成对称 INT8（772B），`1,500` 条复合记忆 R@1 仅差 `0.28%`（`86.11% → 85.83%`），余弦 MAE 仅 `0.0006`。
+3. **`Margin-Gated Skip` 白嫖提速**：对粗排置信高且拉出明显断层的查询（`Top1 >= 0.78 & Gap >= 0.14`）直接跳过精排，实测免去 **`41.1%–48.0%`** 的精排计算，准确率只差 ~1% 且仍保持 `92.8%–99.0% R@5`。
+4. **对话长短分治实证**：在回复很长的共情对话 `SoulChat 2,000` 里，物理隔离 `0.75×User + 0.25×AI` 把 Recall@1 **相对暴涨 `+45%`**（`3.75% → 5.45%`, `R@5 8.35% → 11.15%`）；而在每句话都很短的 `NaturalConv / LCCC` 里，用 `TinyRR` 精排把上下文线索拉回 **`30.93% R@1 / 60.70% R@5`**。
+
 <details>
 <summary><b>点击展开：双师蒸馏配方、四路损失函数、Layer-12 串味证伪实验</b></summary>
 
-### 1. 训练与蒸馏配方（Training Recipe）
-
-- **Stage-1 `kurolace-embed-base-zh-v1`（`bge-base-zh-v1.5` 12L 768d）**：
+- **Stage-1 `kurolace-embed-base-zh-v1`（`bge-base-zh-v1.5` 12L 768d） & `kurolace-embed-small-zh-v1.1`（`bge-small-zh-v1.5` 4L 512d）**：
   - **双教师联合蒸馏**：`Qwen/Qwen3-Reranker-4B`（65%）+ `BAAI/bge-reranker-v2-m3`（35%）对 4-way 困难负例候选列表打分（112,000 教师对），按「口语叙事 / 情绪心理 / 长对话上下文 / 复合记忆」4 桶均衡采样。
-  - **损失函数**：Listwise KL + MarginMSE + In-Batch InfoNCE，后接 **QAT（Quantization-Aware Training）** 收敛，per-channel INT8 全面优于 Naive PTQ INT8（NaturalConv `34.3%` vs `31.3%`）。
+  - **损失函数**：Listwise KL + MarginMSE + In-Batch InfoNCE；Base 版额外接 **QAT（Quantization-Aware Training）** 收敛。
 - **Stage-2 `kurolace-reranker-tiny-zh-v1`（`bge-small-zh-v1.5` 4L 512h Cross-Encoder，100% 纯公开数据）**：
   - **数据**：29,684 组纯公开 4-way slates（118,736 对，0 条私人数据）+ 32,000 条严格去重（0% 句重叠）的 **LCQMC 高词面重合困难负例**。
-  - **四路联合损失**：4-Way Listwise KL（`T=2.0`）+ Gap-Weighted Pairwise RankNet + Calibrated Pointwise SmoothL1（保留 `[-6, +6]` 绝对刻度用于 FP Gate）+ LCQMC Auxiliary BCE（`T=2.0`）。
-  - **融合权重（z-norm 域内）**：长期记忆 `3B-Sent` 推荐 `0.40 * z(Bi) + 0.60 * z(RR)`；历史对话推荐 `0.45 * z(Bi) + 0.55 * z(RR)`。
-
-### 2. 我们亲手证伪放弃的路线（Ablation & Red-Team Findings）
-
-- **单次前向 Layer-12 切多向量不可行（Intra-Doc Bleed）**：实测 12 层双向自注意力末层同文档句间平均余弦高达 **`0.9446`**（Layer-10 仍有 `0.8553`），隐藏态严重串味。
-- **单次 User+AI 拼接的注意力淹没**：64 字 User + 304 字 AI 单次前向使 Exam 1 Ctx MRR 从 `0.6839` 暴跌至 **`0.4994`**（`-0.1845`）；物理分离 `0.75*v_u + 0.25*v_a` 实际墙钟耗时仅 `1.34×`。
-- **$O(L^2)$ 墙钟物理红利**：长记忆按句拆开独立编码（`3B-Sent`），在 101 条真实记忆上实测仅带来 **`1.14×`** 墙钟开销（`44.8 ms` vs `39.4 ms/mem`），却把 Stage-1 MRR 从 `0.6783` 推至 `0.8833`（配合 23 MB TinyRR 达 **`1.0000`**）。
-
-完整评测与延迟实测见 [benchmarks/results.md](benchmarks/results.md)。
+  - **四路联合损失**：4-Way Listwise KL（`T=2.0`）+ Gap-Weighted Pairwise RankNet + Calibrated Pointwise SmoothL1 + LCQMC Auxiliary BCE（`T=2.0`）。
+- **已证伪放弃路线（实测记录见 [benchmarks/results.md](benchmarks/results.md)）**：
+  - 单次前向 Layer-12 切多向量：同文档句间平均余弦高达 **`0.9446`**（严重串味），而按句拆分 `3B-Sent` 仅多 `1.14×` 耗时。
 
 </details>
 
 ---
 
-## 四、30 秒动手跑通（零 PyTorch 依赖）
+## 五、30 秒动手跑通（零 PyTorch 依赖）
 
 仓库内置了与 HuggingFace `BertTokenizer` 逐 token 100% 一致的纯 Python 分词器（[examples/bert_tokenizer.py](examples/bert_tokenizer.py)），只需 `onnxruntime` 和 `numpy` 就能直接跑通三件套：
 
 ```bash
 pip install -r examples/requirements.txt
 
-# 将 GitHub Releases 中的模型解压到 release_assets/ 下，然后运行：
+# 将 Releases 中的模型解压到 release_assets/ 或 release_assets_v1.1/ 下，然后运行：
 python examples/quickstart_onnx.py
 ```
 
 ### Android / 端侧移植 3 个必避坑
 
-1. **分词器千万别删标点**：`vocab.txt` 里有完整的中英文标点 token（`，。！？：`），预处理丢标点会让端侧效果和训练侧严重错位，对精排伤害尤其大。
-2. **ONNX Runtime 零拷贝读输出**：Kotlin/Java 侧请直接用 `(results[0] as OnnxTensor).floatBuffer` 读取前 `hiddenDim` 个 float，别用 `results[0].value as Array<Array<FloatArray>>`（每轮拆箱制造 ~1.5 MB GC 垃圾）。
+1. **分词器千万别删标点**：`vocab.txt` 里有完整的中英文标点 token（`，。！？：`），预处理丢标点会让端侧效果和训练侧严重错位（我们在 Rust WordPiece 与自研标点丢弃实现对照中验证过这一点）。
+2. **ONNX Runtime 零拷贝读输出**：Kotlin/Java 侧请直接用 `(results[0] as OnnxTensor).floatBuffer` 读取前 `hiddenDim` 个 float，别用 `results[0].value as Array<Array<FloatArray>>`。
 3. **SQ8 缓存 + APK 资源压缩**：内存向量用每向量 INT8 缩放可省 **4× 内存**；如果首次启动 64 KB 流式解压到本地目录，可以删掉 Gradle 的 `onnx noCompress`，121 MB 原始双模型塞进 APK 后包体几乎不胖（只多 ~2.8 MB）。
 
 ---
 
-## 五、协议、致谢与愿景
+## 六、协议、致谢与愿景
 
 - **代码与文档协议**：[Apache-2.0](LICENSE)
 - **上游致谢**：
@@ -170,4 +180,4 @@ python examples/quickstart_onnx.py
 
 最后想说一句：**折腾端侧陪伴式 AI 记忆这条路其实挺小众，但也真的很有意思。不管你是刚入门的小白，还是做端侧推理、检索算法的大佬，都非常欢迎提 Issue、PR 或者拿去魔改——我希望有人可以和我共同进步！**
 
-*(Machine-readable project overview for AI Agents & search crawlers: [llms.txt](llms.txt))*
+*(Machine-readable project overview for AI Agents & search crawlers: [llms.txt](llms.txt) · Raw JSON Reports: [mega_benchmark_report.json](benchmarks/reports/mega_benchmark_report.json) & [qwen3_fp16_full_report.json](benchmarks/reports/qwen3_fp16_full_report.json))*
