@@ -27,9 +27,11 @@
 - D6 Companion 8-Domain Low-Overlap Recall (128×368, AvgCharJacc 0.094): `kurolace-base FP16` `75.00% R@1` / `92.19% R@5`, `QAT-INT8` `68.75% R@1 / 94.53% R@5` vs `Qwen3-0.6B FP16` `78.91%` (which collapses `-13.3%` in `INT8` to `65.62%`).
 - D7 / P1 Composite Multi-Fact Paragraphs (N=1,500 w/ 120 Siblings): Whole `71.67%` QAT / `72.78%` FP16 (vs Qwen3-FP16 `56.94%`) -> `3B-Sent` **`86.11% R@1 / 94.44% R@5`** (`SQ8 85.83%`, `Margin-Gated Skip` skips `41.1%–48.0%`).
 - P4 CPU 4-Thread Latency: `small-v1.1` `1.85 ms`, `small-v1` `1.99 ms`, `base-qat` `13.77 ms`, `base-fp16` `31.93 ms` vs `Qwen3-0.6B INT8` `66.23 ms`; `TinyRR 15x45ch` `b4 = 34.9 ms`.
+- Adversarial Emoji & Catchphrase Desensitization: `12%` of chat/emotion queries pair-injected with identical emojis/catchphrases (`😸`, `😿`, `哈哈哈`, `笑死我了`, `哎呀`) into query + unrelated decoy negatives (clean positives), plus codepoint-safe emoji & full-punctuation tokenization.
 
 ## Key Repository Files (Human & Agent Accessible)
-- `README.md`: Headline 20,000+ summary table, `v1` vs `v1.1` comparison, beginner guide, and architecture overview.
+- `README.md` & `README_EN.md`: Visual headline charts, 20,000+ summary tables, `v1` vs `v1.1` comparison, beginner guide, and architecture overview.
+- `benchmarks/assets/*.png`: High-DPI visual charts (`bench_vs_qwen3_overview.png`, `bench_pipeline_scaling_p1.png`, `bench_small_v1_vs_v11_and_latency.png`).
 - `benchmarks/results.md`: Complete 9-model × 7-dimension tables, subdomain breakdowns, P1–P4 pipeline ablations, and latency figures.
 - `benchmarks/reports/mega_benchmark_report.json`: Raw machine-readable JSON for all models, dimensions D1–D7, and pipeline P1–P4 results.
 - `benchmarks/reports/qwen3_fp16_full_report.json`: Raw machine-readable JSON for full-precision PyTorch FP16 `Qwen/Qwen3-Embedding-0.6B`.

@@ -6,11 +6,15 @@
 
 *English TL;DR: Offline Chinese Bi-Encoder (`22.9 MB` small-v1/v1.1 · `98 MB` QAT-INT8 / `194 MB` FP16 base) + Tiny Cross-Encoder Reranker (`23.2 MB` INT8) ONNX models fine-tuned for mobile CPU companion AI memory and dialogue recall — beating `1.14 GB` `Qwen3-Embedding-0.6B` across psychological consultation, spoken multi-turn chat, composite long paragraphs, and false-positive rejection on a **20,000+ zero-leakage benchmark**.*
 
+**[English Documentation](README_EN.md)** · **[20,000+ 完整跑分表](benchmarks/results.md)** · **[HuggingFace 模型主页](https://huggingface.co/kurolace)** · **[GitHub v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)**
+
 ---
 
 ## 一、核心战报总览（20,000+ 零泄露样本 · 直面 `Qwen3-Embedding-0.6B` 全精度/量化版）
 
 先亮硬家伙：**所有评测均与训练集严格 0 句重叠，对比组 `Qwen3-Embedding-0.6B` 严格按官方要求在查询侧加上 `Instruct: Given a web search query...` + `padding_side='left'` + `last_token_pool`**。完整 9 模型多维度表与 JSON 原始报告见 **[benchmarks/results.md](benchmarks/results.md)**（或直读机器可读数据：[mega_benchmark_report.json](benchmarks/reports/mega_benchmark_report.json) · [qwen3_fp16_full_report.json](benchmarks/reports/qwen3_fp16_full_report.json)）。
+
+![以小博大：98-194 MB 端侧模型 vs 1.14 GB Qwen3-0.6B 实战对比](benchmarks/assets/bench_vs_qwen3_overview.png)
 
 | 模型 / 方案（体积） | 心理叙事<br>`PsyQA 1500`<br>(T→Story / Adv) | 多轮共情<br>`SoulChat`<br>(`2000`) | 长对话 / 口语<br>`NaturalConv` / `LCCC`<br>(`514` / `1074`) | 词面陷阱<br>`HardTrap`<br>(`981` AUC) | 防串台拦截<br>`FP-Gate 1200`<br>(`TPR@FPR5%`) | 零重叠 8 领域<br>`D6 128×368`<br>(`R@1` / `R@5`) | 复合长段<br>`D7 1500 池`<br>(`R@1` / `R@5`) | 4 线程 CPU<br>单句延迟<br>(`p50`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -87,6 +91,8 @@
 
 同为 `22.9 MB` 4 层小模型，`v1.1` 并不简单替代 `v1`——经过 2 万条大样本检验，两兄弟正好是**两条赛道的强者**：
 
+![22.9 MB 双小粗排 v1 vs v1.1 分化与 TinyRR 陷阱破局](benchmarks/assets/bench_small_v1_vs_v11_and_latency.png)
+
 | 对比维度 | **`kurolace-embed-small-zh-v1`** | **`kurolace-embed-small-zh-v1.1` (双师版)** | 选谁？ |
 | :--- | :---: | :---: | :--- |
 | **核心优势赛道** | **防串台门控 & 多轮情感界限** | **主库大池召回 & 复合长段落抓细节** | 按场景自选 |
@@ -128,10 +134,13 @@ flowchart LR
 
 ### 2. 配套工程实践的核心收益（完整数据见 [benchmarks/results.md](benchmarks/results.md)）
 
+![3B-Sent + SQ8 + TinyRR 扩容架构消融](benchmarks/assets/bench_pipeline_scaling_p1.png)
+
 1. **`3B-Sent` 句级切分治愈长段落“信息稀释 + 中尾部失忆”**：在 1,500 条混合多事实长记忆 + 120 条“前三句全同”兄弟干扰项压测中，整段向量在 `71.67%`，`3B-Sent` 一举把准确率拉到 **`86.11% R@1 / 94.44% R@5`**（Middle 针从 `70.0% → 82.5%`，End 针从 `72.5% → 88.3%`）。
 2. **`SQ8` 压缩省 4 倍内存且几乎零掉点**：在 D1 / D6 / D7 句级全库上，768 维向量从 FP32（3,072B）压成对称 INT8（772B），`1,500` 条复合记忆 R@1 仅差 `0.28%`（`86.11% → 85.83%`），余弦 MAE 仅 `0.0006`。
 3. **`Margin-Gated Skip` 白嫖提速**：对粗排置信高且拉出明显断层的查询（`Top1 >= 0.78 & Gap >= 0.14`）直接跳过精排，实测免去 **`41.1%–48.0%`** 的精排计算，准确率只差 ~1% 且仍保持 `92.8%–99.0% R@5`。
 4. **对话长短分治实证**：在回复很长的共情对话 `SoulChat 2,000` 里，物理隔离 `0.75×User + 0.25×AI` 把 Recall@1 **相对暴涨 `+45%`**（`3.75% → 5.45%`, `R@5 8.35% → 11.15%`）；而在每句话都很短的 `NaturalConv / LCCC` 里，用 `TinyRR` 精排把上下文线索拉回 **`30.93% R@1 / 60.70% R@5`**。
+5. **专属 `12%` 对抗式表情包与口头禅脱敏优化**：针对陪伴闲聊里高频出现的 `😸`、`😿`、`哈哈哈`、`笑死我了`、`哎呀` 等情绪后缀，我们在微调阶段刻意构造 **12% 对话样本往 Query 和完全无关的干扰负例同时注入同款表情/语气词、保持正例干净**，强迫模型戒掉“见表情包乱串台”的偷懒捷径；同时端侧/Python 分词器按码点安全处理 4 字节 Emoji 代理对并保留完整中英文标点。
 
 <details>
 <summary><b>点击展开：双师蒸馏配方、四路损失函数、Layer-12 串味证伪实验</b></summary>

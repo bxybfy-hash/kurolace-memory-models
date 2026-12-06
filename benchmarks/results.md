@@ -29,6 +29,8 @@
 
 ## 1. 单模型独立硬实力横评总表（D1–D7 全维度）
 
+![以小博大：98-194 MB 端侧模型 vs 1.14 GB Qwen3-0.6B 实战对比](assets/bench_vs_qwen3_overview.png)
+
 | 模型 (体积 / 维度) | D1 `PsyQA`<br>T→Doc / Doc→Adv<br>(`1500` R@1) | D2 `SoulChat`<br>R@1 / R@5 / MRR<br>(`2000`) | D3 `LCCC`<br>R@1 / R@5 / MRR<br>(`1074`) | D3 `NaturalConv`<br>R@1 / R@5 / MRR<br>(`514`) | D4 `LCQMC` AUC<br>Full / Blind / Trap<br>(`12500`/`2200`/`981`) | D5 `FP-Gate`<br>AUC / TPR@FPR5%<br>(`1200`) | D6 8 领域记忆<br>R@1 / R@5 / MRR<br>(`128×368`) | D7 复合段落 R@1<br>`N=480(含兄弟)` / `1500` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Stock `bge-small` (`22.9M` · 512d) | 54.60% / 52.93% | 2.20% / 4.55% / 0.0393 | 18.44% / 29.80% / 0.2454 | 20.82% / 43.58% / 0.3225 | 0.9150 / 0.9102 / 0.6372 | 0.6446 / 8.17% | 59.38% / 80.47% / 0.6930 | 59.44% / 56.11% |
@@ -83,6 +85,8 @@
 
 ## 3. 小粗排 `v1` vs `v1.1` 双雄分化解析
 
+![22.9 MB 双小粗排 v1 vs v1.1 分化与 TinyRR 陷阱破局](assets/bench_small_v1_vs_v11_and_latency.png)
+
 `v1`（首版纯公开微调）与 `v1.1`（`bge-small-zh-rsi-v2`，与 Base 同炉 4-Bucket 双教师精馏）经全量数据照妖镜验证，各有不可替代的优势赛道：
 - **`kurolace-embed-small-zh-v1` 胜出项**：`D5 FP-Gate` 跨对话误触发拦截（`TPR@FPR5% = 27.00%` 全榜最高，AUC `0.7337`）、`D2 SoulChat` (`3.25%`)、`D4 HardTrap` (`0.6433`)、`D4 Full/Blind` (`0.9116 / 0.9040`)。
 - **`kurolace-embed-small-zh-v1.1` 胜出项**：`D1 PsyQA` (`63.20%`, `+10.73%`, 反超 1.14G Qwen3)、`D7` 复合多事实段落（`N=1500` `66.39%`, `+16.67%`, 反超 1.14G Qwen3）、`D3 LCCC` (`22.91%`)、`D3 NaturalConv` (`27.63%`)、`D6 8领域` (`60.16%`)，且 4 线程延迟同级极快（`1.85 ms`）。
@@ -90,6 +94,8 @@
 ---
 
 ## 4. 配套工程架构消融实证（`P1`–`P4`）
+
+![3B-Sent + SQ8 + TinyRR 扩容架构消融](assets/bench_pipeline_scaling_p1.png)
 
 ### 4.1 `P1` 复合记忆扩容压测（`N=100 → 480 含 120 兄弟干扰 → 1,500 满池`）
 
@@ -130,6 +136,11 @@
 | `Qwen3-Embedding-0.6B-INT8` | `66.23 ms` | `82.41 ms` | `585.1 MB` (1024d INT8 ONNX) |
 | `TinyRR` 15 × 45 字记忆句 | `b1: 45.6 ms` | **`b4: 34.9 ms`** | `b15: 39.6 ms` (叠 Margin Skip 均摊 `<25 ms`) |
 | `TinyRR` 15 × 180 字对话段 | `b1: 157.4 ms` | `b4: 171.3 ms` | `b15: 207.7 ms` |
+
+### 4.4 专属对抗优化：12% 表情包与口头禅脱敏 + Emoji 代理对安全分词
+
+1. **对抗式表情包与口头禅脱敏训练（Emoji & Catchphrase Desensitization Decoys）**：在微调语料构建阶段，对 **12%** 的对话与情绪样本，刻意在 **Query** 与一条**毫无关系的强干扰负例**里同时拼入相同表情包或聊天口头禅（`😸`、`😿`、`哈哈哈`、`笑死我了`、`哎呀`、`确实`、`嘿嘿`），并保证真实正例不带同款凑巧后缀，彻底打掉模型仅凭语气词/表情包重合就误召回无关聊天的偷懒捷径。
+2. **端侧/Python 分词器 Unicode 码点与标点保真**：纯 Python（[examples/bert_tokenizer.py](../examples/bert_tokenizer.py)）与端侧 WordPiece 分词器均安全遍历 Emoji 4 字节 UTF-16/Unicode 代理对，同时完整保留 `vocab.txt` 中的中英文标点（绝不做粗暴正则剔除标点），让长句语气、反问和 Emoji 上下文在训练与推理两端严格对齐。
 
 ---
 
