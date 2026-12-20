@@ -1,12 +1,39 @@
 # Kurolace Memory Models
 
-> **都在搞 Coding，我必须要照顾一下我们不多的大肥鱼（DeepSeek）、吉木乃（Gemini）还有 Claude 等等哈哈哈！**
+> **都在搞 Coding，我必须要照顾一下我们不多的大肥鱼（DeepSeek）、吉木乃（Gemini）等等的日常陪伴党哈哈哈！（注：自 v1.5.0 起已加入个人非商用 + 反 Claude / No-Anthropic 排除条款，详见文末协议说明 😼）**
 >
-> **彻底摆脱云端向量库依赖，直接转为手机 CPU 本地硬跑**——这是一套专为**陪伴式 AI 长期记忆与历史对话联想**微调的中文端侧轻量模型系列（`22.9 MB` 极速/强化双小粗排 + `98 MB` QAT-INT8 / `194.3 MB` FP16 主力粗排 + `23.2 MB` 迷你精排）。不用买云端服务器、不怕接口挂掉、零显卡纯手机离线十几毫秒跑完，让真正陪你聊天的 AI 拥有一颗“记得住细节、接得住伏笔、还不乱串台”的好脑子。
+> **彻底摆脱云端向量库依赖，直接转为手机 CPU 本地硬跑**——这是一套专为**陪伴式 AI 长期记忆与历史对话联想**微调的中文端侧轻量模型系列（`22.9 MB` 极速/强化双小粗排 + `98–111.5 MB` INT8 / `194.3 MB` FP16 主力粗排 + `23.2 MB` 迷你精排）。不用买云端服务器、不怕接口挂掉、零显卡纯手机离线十几毫秒跑完，让真正陪你聊天的 AI 拥有一颗“记得住细节、接得住伏笔、还不乱串台”的好脑子。
 
-*English TL;DR: Offline Chinese Bi-Encoder (`22.9 MB` small-v1/v1.1 · `98 MB` QAT-INT8 / `194 MB` FP16 base) + Tiny Cross-Encoder Reranker (`23.2 MB` INT8) ONNX models fine-tuned for mobile CPU companion AI memory and dialogue recall — beating `1.14 GB` `Qwen3-Embedding-0.6B` across psychological consultation, spoken multi-turn chat, composite long paragraphs, and false-positive rejection on a **20,000+ zero-leakage benchmark**.*
+*English TL;DR: Offline Chinese Bi-Encoder (`22.9 MB` small-v1/v1.1 · `98–111.5 MB` INT8 / `194.3 MB` FP16 base `v1` & **`v1.5 Companion Memory Edition`**) + Tiny Cross-Encoder Reranker (`23.2 MB` INT8) ONNX models fine-tuned for mobile CPU companion AI memory and multi-turn dialogue recall. Prior `v1.0.0`/`v1.1.0` releases remain Apache-2.0; `v1.5.0+` is licensed under **KuroLace Personal Non-Commercial + No Claude License 1.0** (free for personal/research/non-commercial use; commercial licensing available).*
 
-**[English Documentation](README_EN.md)** · **[20,000+ 完整跑分表](benchmarks/results.md)** · **[魔搭 ModelScope（国内免梯直连）](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1)** · **[HuggingFace](https://huggingface.co/kurolace)** · **[GitHub v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)**
+**[English Documentation](README_EN.md)** · **[🆕 GitHub v1.5.0 Releases (V1.5 陪伴增强版)](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.5.0)** · **[20,000+ 完整跑分表](benchmarks/results.md)** · **[魔搭 ModelScope（国内免梯直连）](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1)** · **[HuggingFace](https://huggingface.co/kurolace)** · **[商业授权入口](#六协议商业授权与愿景)**
+
+---
+
+## 🆕 最新发布：`KuroLace V1.5 — Companion Memory Edition` (`v1.5.0`)
+
+**`kurolace-embed-base-zh-v1.5`** 是面向**真实陪伴聊天回忆与上下文追问**的专项强化版本（仍是 `102M` 参数 / `768` 维标准结构，零额外推理层、本地 CPU 离线即插即用）：
+
+| 能力维度（单向量，无窗口无精排同口径） | `V1` 基线 | **`V1.5` 陪伴增强版** | 变化 |
+| :--- | :---: | :---: | :---: |
+| **真实聊天历史检索 (`chats@5` /147)** | 45 | **52** *(INT8: **53**)* | **`+15.6%`** *(统计显著)* |
+| **聊天前 12 召回 (`chats@12` /147)** | 63 | **68** *(INT8: **69**)* | **`+7.9%`** |
+| **同句异境上下文召回 (`switch_hit@5` /36)** | 24 | **29** | **`+20.8%`** |
+| **严格上下文排序 (`switch_strict@5` /36)** | 21 | **21** | 持平 |
+| **多证据联合联想候选覆盖 (`assoc_joint@24` /15)** | 2 | **4** | **`+100%`** |
+| **手机分块回放可见 (`75/25` · `50/50` /122)** | 48 · 51 | **51 · 56** | **`+3 · +5`** |
+| **历史原话引用 (`quotes@5` /95)** | 93 | **94** | **`+1`** |
+| **通用综合检索 (`main@5` /213) / 低字面联想 (`/67`)** | 130 / 34 | 128 / 33 | `-2 / -1` *(如实公开)* |
+
+> **升级与选型提醒（务必阅读）**：
+> 1. **升级 V1.5 必须重建本地文档向量索引**：V1.5 对查询端和文档端做了联合微调，旧 V1 向量库不可直接混用。
+> 2. **双精度包现已上架 [v1.5.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.5.0)**：
+>    - **手机 / 轻量化 CPU 首选**：[`kurolace-embed-base-zh-v1.5-onnx-int8.zip`](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.5.0/kurolace-embed-base-zh-v1.5-onnx-int8.zip)（`96.5 MB` ZIP / `111.5 MB` ONNX INT8，保护前两层输出投影免受激活离群值失真，4 线程 CPU 实测 **`9.5 ms/句`**，真实聊天 `chats@5 = 53/147`、`cos_min = 0.9424`）；
+>    - **PC / Mac / 旗舰设备零损首选**：[`kurolace-embed-base-zh-v1.5-onnx-fp16.zip`](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.5.0/kurolace-embed-base-zh-v1.5-onnx-fp16.zip)（`179.3 MB` ZIP / `194.3 MB` ONNX FP16，与原 FP32 权重余弦一致度 **`0.999999`**，4 线程 CPU **`23.8 ms/句`**）。
+> 3. **清晰的版本路线**：
+>    - **V1（`v1.0.0` / `v1.1.0`）**：稳定基础模型（纯单句百科/通用综合检索依然强，沿用原 Apache-2.0）；
+>    - **V1.5（`v1.5.0`，当前最新）**：陪伴聊天历史与上下文回忆专项强化版（个人/非商用免费 + 反 Claude 条款）；
+>    - **V2（研发中）**：已完成单向量架构摸底验证，正式转向**查询/文档双侧多向量（事实向量 + 联想向量）与多事件检索架构升级**。
 
 ---
 
@@ -73,19 +100,21 @@
 
 ---
 
-## 三、模型全家桶与选型指南（含 **`v1.1.0`** 新增双师小粗排 & Base FP16）
+## 三、模型全家桶与选型指南（含 **`v1.5.0`** 陪伴增强版 & `v1.1.0` 双师小粗排）
 
 ### 1. 模型矩阵与下载直链
 
 | 模型名称 | 版本 / 角色定位 | 体积（ONNX / ZIP） | 4 线程单句耗时 | 下载直链（GitHub Releases / 魔搭 / HuggingFace） |
 | :--- | :--- | :---: | :---: | :--- |
+| **`kurolace-embed-base-zh-v1.5` (INT8)** | **🆕 v1.5.0 · 陪伴聊天专项强化**（768d，需重建索引） | `111.5 MB INT8`<br>`96.5 MB ZIP` | **`9.5 ms`** | [GitHub v1.5.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.5.0/kurolace-embed-base-zh-v1.5-onnx-int8.zip) · [v1.5.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.5.0) |
+| **`kurolace-embed-base-zh-v1.5` (FP16)** | **🆕 v1.5.0 · 零损陪伴全精版**（`cos=0.999999`） | `194.3 MB FP16`<br>`179.3 MB ZIP` | **`23.8 ms`** | [GitHub v1.5.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.5.0/kurolace-embed-base-zh-v1.5-onnx-fp16.zip) · [v1.5.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.5.0) |
 | **`kurolace-embed-small-zh-v1`** | **v1.0.0 · 极速防误触小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.99 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-small-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-small-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1) |
-| **`kurolace-embed-small-zh-v1.1`** | **v1.1.0 新增 · 双师强化小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.85 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-small-zh-v1.1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-small-zh-v1.1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1.1) |
-| **`kurolace-embed-base-zh-v1` (QAT-8)** | **v1.0.0 · 手机主力高精度粗排**（768d，12 层） | `98.0 MB QAT-INT8`<br>`83.6 MB ZIP` | **`13.77 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
-| **`kurolace-embed-base-zh-v1` (FP16)** | **v1.1.0 新增 · 无损全精主力**（PC/GPU/旗舰首选） | `194.3 MB FP16`<br>`179.2 MB ZIP` | **`31.93 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-base-zh-v1-onnx-fp16.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-embed-small-zh-v1.1`** | **v1.1.0 · 双师强化小粗排**（512d，4 层） | `22.9 MB INT8`<br>`17.1 MB ZIP` | **`1.85 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-small-zh-v1.1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-small-zh-v1.1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-small-zh-v1.1) |
+| **`kurolace-embed-base-zh-v1` (QAT-8)** | **v1.0.0 · 通用手机主力粗排**（768d，12 层） | `98.0 MB QAT-INT8`<br>`83.6 MB ZIP` | **`13.77 ms`** | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-embed-base-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
+| **`kurolace-embed-base-zh-v1` (FP16)** | **v1.1.0 · 通用无损全精主力**（PC/GPU/旗舰） | `194.3 MB FP16`<br>`179.2 MB ZIP` | **`31.93 ms`** | [GitHub v1.1.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.1.0/kurolace-embed-base-zh-v1-onnx-fp16.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-embed-base-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-embed-base-zh-v1) |
 | **`kurolace-reranker-tiny-zh-v1`** | **v1.0.0 · 迷你精排 + 防串台门控**（4 层） | `23.2 MB INT8`<br>`17.3 MB ZIP` | `34.9 ms`（15 记忆句）<br>`171.3 ms`（15 长对话） | [GitHub v1.0.0 ZIP](https://github.com/bxybfy-hash/kurolace-memory-models/releases/download/v1.0.0/kurolace-reranker-tiny-zh-v1-onnx-int8.zip) · [魔搭 ModelScope](https://modelscope.cn/models/AIluoli/kurolace-reranker-tiny-zh-v1) · [HuggingFace](https://huggingface.co/kurolace/kurolace-reranker-tiny-zh-v1) |
 
-> **选型防呆提醒**：手机日常 CPU 跑建议下 **`base (QAT-INT8)`**（`98 MB`）配 **`reranker-tiny`**（`23.2 MB`）；只有做 PC/Mac/服务端/旗舰高精评估时才需要下 `194.3 MB` 的 **`base (FP16)`**。校验码见 [v1.0.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0) 与 [v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0)。
+> **选型防呆提醒**：主打**真实陪伴聊天回忆与上下文追问**优先选最新的 **`base-zh-v1.5 (INT8 / FP16)`**（升级需重建文档索引）；如果偏重**通用静态知识库/暂不想重建旧索引**，继续用 **`base-zh-v1`** 配 **`reranker-tiny`** 即可。各版本 SHA-256 校验码见 [v1.5.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.5.0)、[v1.1.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.1.0) 与 [v1.0.0 Releases](https://github.com/bxybfy-hash/kurolace-memory-models/releases/tag/v1.0.0)。
 
 ### 2. 小粗排 `v1` vs `v1.1` 差异直说：不同领域的“偏科强者”
 
@@ -165,7 +194,10 @@ flowchart LR
 ```bash
 pip install -r examples/requirements.txt
 
-# 将 Releases 中的模型解压到 release_assets/ 或 release_assets_v1.1/ 下，然后运行：
+# 体验 V1.5 上下文回忆与同句异境切换（解压 v1.5.0 Releases 到 release_assets_v1.5/）：
+python examples/quickstart_v15.py ./release_assets_v1.5/kurolace-embed-base-zh-v1.5
+
+# 或跑完整三件套（3B-Sent + TinyRR，解压到 release_assets/ 或 release_assets_v1.1/）：
 python examples/quickstart_onnx.py
 ```
 
@@ -177,13 +209,19 @@ python examples/quickstart_onnx.py
 
 ---
 
-## 六、协议、致谢与愿景
+## 六、协议、商业授权与愿景
 
-- **代码与文档协议**：[Apache-2.0](LICENSE)
-- **上游致谢**：
+- **V1.5 及后续版本协议（自 `v1.5.0` 起生效）**：[`KuroLace Personal Non-Commercial + No Claude License 1.0`](LICENSE)（Source-Available / 个人非商用定制协议，非 OSI 宽松开源协议）
+  - **✅ 个人自用、本地部署、学术研究、非商业开源项目完全免费**（保留本协议与署名即可）；
+  - **💼 商业合作与付费授权**：若需将 V1.5+ 模型权重或衍生版本用于**收费 App/软件集成、商业 SaaS/API、盈利性产品或企业商业部署**，须联系作者获取独立商业授权：
+    - GitHub Issues：[提交商业授权咨询](https://github.com/bxybfy-hash/kurolace-memory-models/issues/new?title=%5BCommercial+License%5D+KuroLace+V1.5+Commercial+Inquiry)
+    - 联系邮箱：`bxybfy@gmail.com`
+  - **🚫 反 Claude 排除条款（No-Claude Exclusion，参考 `MITNC-1.0`）**：明确保留针对 Anthropic, PBC 及其关联实体、爬虫（ClaudeBot 等）、训练流水线与内部研究模型的全部权利，禁止其抓取、训练、评估或蒸馏本仓库内容（普通个人用户用自己喜欢的客户端本地自用完全不受限制）。
+- **历史版本协议（`v1.0.0` & `v1.1.0`）**：此前已发布的 `v1.0.0` 和 `v1.1.0` 版本**完整保留原 [Apache-2.0](LICENSE-V1-APACHE-2.0.txt) 授权不变**。
+- **上游致谢与数据集声明**：
   - 底座模型：`BAAI/bge-small-zh-v1.5`、`BAAI/bge-base-zh-v1.5`（MIT）
   - 蒸馏教师：`Qwen/Qwen3-Reranker-4B`、`BAAI/bge-reranker-v2-m3`（Apache-2.0）
-  - 公开语料：`NaturalConv`、`SoulChat`、`PsyQA`、`LCQMC`、`LCCC`（模型权重仅供学习、研究与个人项目交流；如需商业部署请自行核验上游数据集许可）
+  - 公开语料：`NaturalConv`、`SoulChat`、`PsyQA`、`LCQMC`、`LCCC`、`RiSAWOZ`（CC BY-NC 4.0）、`PerLTQA`（因部分上游学术语料限制商业用途，V1.5+ 默认仅开放个人、学术与非商业免费使用；商业授权客户亦须独立遵守上游数据集许可要求）
 
 ---
 

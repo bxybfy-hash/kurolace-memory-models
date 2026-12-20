@@ -167,10 +167,20 @@ def main():
     args = parser.parse_args()
     base_dir = os.path.abspath(args.models_dir)
     v11_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "release_assets_v1.1"))
+    v15_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "release_assets_v1.5"))
 
     rr = KurolaceTinyReranker(os.path.join(base_dir, "kurolace-reranker-tiny-zh-v1"))
-    for emb_name in ("kurolace-embed-small-zh-v1", "kurolace-embed-small-zh-v1.1", "kurolace-embed-base-zh-v1"):
-        candidates = [os.path.join(base_dir, emb_name), os.path.join(v11_dir, emb_name)]
+    for emb_name in (
+        "kurolace-embed-small-zh-v1",
+        "kurolace-embed-small-zh-v1.1",
+        "kurolace-embed-base-zh-v1",
+        "kurolace-embed-base-zh-v1.5",
+    ):
+        candidates = [
+            os.path.join(base_dir, emb_name),
+            os.path.join(v15_dir, emb_name),
+            os.path.join(v11_dir, emb_name),
+        ]
         emb_dir = next(
             (
                 d

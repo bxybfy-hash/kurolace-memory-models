@@ -1,0 +1,23 @@
+{
+  "model_name": "kurolace-embed-base-zh-v1.5",
+  "edition": "Companion Memory Edition (Preview)",
+  "task": "sentence-embedding",
+  "base_model": "kurolace-embed-base-zh-v1 (BAAI/bge-base-zh-v1.5)",
+  "base_license": "MIT",
+  "license": "KuroLace Personal Non-Commercial + No Claude License 1.0 (KuroLace-PNC-NC-1.0)",
+  "architecture": "BertModel (12L, 768h, 102M params)",
+  "hidden_size": 768,
+  "num_hidden_layers": 12,
+  "vocab_size": 21128,
+  "max_length": 256,
+  "pooling": "cls",
+  "normalize_embeddings": true,
+  "requires_index_rebuild": true,
+  "inputs": [
+    "input_ids",
+    "attention_mask",
+    "token_type_ids"
+  ],
+  "output_name": "last_hidden_state",
+  "recommended_use": "Companion AI real chat history retrieval, context-aware follow-up recall, and multi-evidence association (768d, FP16 & INT8 ONNX; rebuild existing v1 index on upgrade)."
+}
