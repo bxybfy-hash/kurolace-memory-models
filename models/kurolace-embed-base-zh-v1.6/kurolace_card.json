@@ -1,0 +1,44 @@
+{
+  "model_name": "kurolace-embed-base-zh-v1.6",
+  "edition": "Associative Recall & Dual-Head-Trained 1x Edition (v1.6.0)",
+  "task": "asymmetric-sentence-embedding",
+  "base_model": "kurolace-embed-base-zh-v1 (BAAI/bge-base-zh-v1.5)",
+  "base_license": "MIT",
+  "license": "KuroLace Personal Non-Commercial + No Claude License 1.0 (KuroLace-PNC-NC-1.0)",
+  "architecture": "BertModel (12L, 768h) + lightweight residual q_fact_head & d_shared_head (~103M params)",
+  "hidden_size": 768,
+  "num_hidden_layers": 12,
+  "vocab_size": 21128,
+  "max_length": 256,
+  "pooling": "cls_residual_proj_l2norm",
+  "normalize_embeddings": true,
+  "requires_index_rebuild": true,
+  "inputs": [
+    "input_ids",
+    "attention_mask",
+    "token_type_ids"
+  ],
+  "outputs": [
+    "query_embedding",
+    "doc_embedding"
+  ],
+  "output_usage": "Use output[0] (`query_embedding`) for queries and output[1] (`doc_embedding`) for stored memories/chats (both already L2-normalized, 1x document index!).",
+  "paired_reranker": "kurolace-reranker-tiny-zh-v1.6",
+  "fusion_weights": {
+    "bi_zscore": 0.25,
+    "reranker_zscore": 0.75
+  },
+  "r25_softor_gate": {
+    "stats": {
+      "bi_mu": 0.5273459928408579,
+      "bi_sd": 0.11311384424360559,
+      "rr_mu": 2.274062156677246,
+      "rr_sd": 2.0501956939697266
+    },
+    "tau_auto_ambient": 0.3075,
+    "tau_explicit_recall": -0.5254,
+    "tool_search": "no_gate_top5"
+  },
+  "quantization": "int8_dynamic_per_channel_with_gather_exc_l0_l1_out_and_heads",
+  "onnx_file": "model_quantized.onnx"
+}

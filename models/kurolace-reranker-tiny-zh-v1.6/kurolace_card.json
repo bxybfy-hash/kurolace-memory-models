@@ -1,0 +1,29 @@
+{
+  "model_name": "kurolace-reranker-tiny-zh-v1.6",
+  "edition": "Associative & Hard-Negative TinyRR v1.6 (v1.6.0)",
+  "task": "text-ranking-cross-encoder",
+  "base_model": "BAAI/bge-small-zh-v1.5 (4L, 512h, 23.95M params)",
+  "base_license": "MIT",
+  "license": "KuroLace Personal Non-Commercial + No Claude License 1.0 (KuroLace-PNC-NC-1.0)",
+  "architecture": "BertForSequenceClassification (4L, 512h, 23.95M params)",
+  "hidden_size": 512,
+  "num_hidden_layers": 4,
+  "vocab_size": 21128,
+  "max_length": 256,
+  "inputs": [
+    "input_ids",
+    "attention_mask",
+    "token_type_ids"
+  ],
+  "outputs": [
+    "logits"
+  ],
+  "drop_in_compatible_with": "kurolace-reranker-tiny-zh-v1",
+  "recommended_candidate_budget_K": 15,
+  "recommended_fusion_with_v16_bi": {
+    "bi_zscore": 0.25,
+    "reranker_zscore": 0.75
+  },
+  "quantization": "int8_dynamic_per_channel_with_gather_exc_l0_out_and_cls",
+  "onnx_file": "model_quantized.onnx"
+}

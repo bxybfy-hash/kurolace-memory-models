@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" width="980" height="510">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .border { fill: none; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; fill: #475569; }
+      .lbl { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .note { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #64748b; }
+      .val { font-family: "Consolas", "SFMono-Regular", monospace; font-size: 12.5px; font-weight: 700; }
+      .axis { stroke: #cbd5e1; stroke-width: 1; }
+      .grid { stroke: #f1f5f9; stroke-width: 1; }
+      .zero { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .bar-v1 { fill: #94a3b8; }
+      .bar-v15 { fill: #60a5fa; }
+      .bar-v16 { fill: #2563eb; }
+      .bar-gain { fill: #16a34a; }
+      .bar-flat { fill: #94a3b8; }
+      .bar-drop { fill: #dc2626; }
+      .txt-gain { fill: #15803d; }
+      .txt-flat { fill: #64748b; }
+      .txt-drop { fill: #b91c1c; }
+      .pill-bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="978" height="508" rx="12" class="bg" />
+  <rect x="1" y="1" width="978" height="508" rx="12" class="border" />
+
+  <!-- Header -->
+  <text x="28" y="38" class="title">KuroLace V1.6 (v1.6.0) — Official Sealed Blind &amp; Real Companion Benchmarks</text>
+  <text x="28" y="60" class="sub">Apples-to-apples K=15 two-stage evaluation: V1 (Base+T17) vs V1.5 (Base-v1.5+T17) vs V1.6 (Base-v1.6 1x + TinyRR-v1.6)</text>
+
+  <!-- Legend -->
+  <g transform="translate(28, 76)">
+    <rect x="0" y="0" width="12" height="12" rx="2" class="bar-v1" /><text x="18" y="10.5" class="note">V1 (v1.0.0)</text>
+    <rect x="102" y="0" width="12" height="12" rx="2" class="bar-v15" /><text x="120" y="10.5" class="note">V1.5 (v1.5.0)</text>
+    <rect x="218" y="0" width="12" height="12" rx="2" class="bar-v16" /><text x="236" y="10.5" class="note">V1.6 (v1.6.0, 1x Index)</text>
+
+    <rect x="465" y="0" width="12" height="12" rx="2" class="bar-gain" /><text x="483" y="10.5" class="note">Real Gain vs V1.5 (&ge;+3pp)</text>
+    <rect x="655" y="0" width="12" height="12" rx="2" class="bar-flat" /><text x="673" y="10.5" class="note">Flat / Modest</text>
+    <rect x="772" y="0" width="12" height="12" rx="2" class="bar-drop" /><text x="790" y="10.5" class="note">Honest Gap (V2 Target)</text>
+  </g>
+
+  <!-- Column headers -->
+  <text x="28" y="116" class="note" font-weight="700">Benchmark Dimension (0–100%)</text>
+  <text x="255" y="116" class="note" font-weight="700">Absolute Score: V1 / V1.5 / V1.6 (%)</text>
+  <text x="655" y="116" class="note" font-weight="700">Net Change vs V1.5 (pp)</text>
+  <line x1="28" y1="124" x2="952" y2="124" class="axis" />
+
+  <!-- Vertical guides for Left (x=255..565 => width 310 for 0..100%) and Right (center x=775, scale 12px/pp => +-12pp) -->
+  <line x1="255" y1="124" x2="255" y2="452" class="grid" />
+  <line x1="410" y1="124" x2="410" y2="452" class="grid" />
+  <line x1="565" y1="124" x2="565" y2="452" class="grid" />
+  <line x1="775" y1="124" x2="775" y2="452" class="zero" />
+
+  <!-- Row 1: Refusal AUC (67.0 / 62.9 / 74.2, +11.3) -->
+  <g transform="translate(0, 134)">
+    <text x="28" y="14" class="lbl">Blind Refusal AUC</text>
+    <text x="28" y="29" class="note">记忆唤起排序区分力 (315 vs 60)</text>
+    <rect x="255" y="2" width="207.7" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="195.0" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="230.0" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">67.0 / 62.9 / <tspan font-weight="700" fill="#0f172a">74.2%</tspan></text>
+    <rect x="775" y="8" width="113" height="14" rx="3" class="bar-gain" />
+    <text x="895" y="20" class="val txt-gain">+11.3%</text>
+  </g>
+
+  <!-- Row 2: Low-Overlap Assoc (55.0 / 54.2 / 64.2, +10.0) -->
+  <g transform="translate(0, 174)">
+    <text x="28" y="14" class="lbl">Blind Low-Overlap Assoc</text>
+    <text x="28" y="29" class="note">盲测·零字面隐式联想 (/120)</text>
+    <rect x="255" y="2" width="170.5" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="168.0" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="199.0" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">55.0 / 54.2 / <tspan font-weight="700" fill="#0f172a">64.2%</tspan></text>
+    <rect x="775" y="8" width="100" height="14" rx="3" class="bar-gain" />
+    <text x="882" y="20" class="val txt-gain">+10.0%</text>
+  </g>
+
+  <!-- Row 3: Ambient FP Suppression (45.0 / 33.3 / 41.7, +8.4) -->
+  <g transform="translate(0, 214)">
+    <text x="28" y="14" class="lbl">Blind Quiet-Chat Rate</text>
+    <text x="28" y="29" class="note">日常闲聊防误触 (1-FP, /60)</text>
+    <rect x="255" y="2" width="139.5" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="103.2" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="129.3" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">45.0 / 33.3 / <tspan font-weight="700" fill="#0f172a">41.7%</tspan></text>
+    <rect x="775" y="8" width="84" height="14" rx="3" class="bar-gain" />
+    <text x="866" y="20" class="val txt-gain">+8.4%</text>
+  </g>
+
+  <!-- Row 4: Blind Overall Top-5 (64.8 / 63.8 / 67.9, +4.1) -->
+  <g transform="translate(0, 254)">
+    <text x="28" y="14" class="lbl">Blind Overall Top-5</text>
+    <text x="28" y="29" class="note">盲测综合前5 (不拦门, /315)</text>
+    <rect x="255" y="2" width="200.9" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="197.8" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="210.5" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">64.8 / 63.8 / <tspan font-weight="700" fill="#0f172a">67.9%</tspan></text>
+    <rect x="775" y="8" width="41" height="14" rx="3" class="bar-gain" />
+    <text x="823" y="20" class="val txt-gain">+4.1%</text>
+  </g>
+
+  <!-- Row 5: Real Chats Tool Search (37.4 / 39.5 / 43.5, +4.1) -->
+  <g transform="translate(0, 294)">
+    <text x="28" y="14" class="lbl">Real Human-AI Chats</text>
+    <text x="28" y="29" class="note">真实聊天记录搜索 (3种子稳, /147)</text>
+    <rect x="255" y="2" width="115.9" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="122.5" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="134.9" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">37.4 / 39.5 / <tspan font-weight="700" fill="#0f172a">43.5%</tspan></text>
+    <rect x="775" y="8" width="41" height="14" rx="3" class="bar-gain" />
+    <text x="823" y="20" class="val txt-gain">+4.1%</text>
+  </g>
+
+  <!-- Row 6: Mobile Chunk Replay & Auto-Gated (41.8->42.6, +0.8 | 58.4->59.0, +0.6) -->
+  <g transform="translate(0, 334)">
+    <text x="28" y="14" class="lbl">Blind Auto-Gated Top-5</text>
+    <text x="28" y="29" class="note">日常自动门控后总命中 (/315)</text>
+    <rect x="255" y="2" width="176.1" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="181.0" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="182.9" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">56.8 / 58.4 / <tspan font-weight="700" fill="#0f172a">59.0%</tspan></text>
+    <rect x="775" y="8" width="7" height="14" rx="3" class="bar-flat" />
+    <text x="789" y="20" class="val txt-flat">+0.6%</text>
+  </g>
+
+  <!-- Row 7: Multi-Evidence Joint (56.0 / 56.0 / 52.0, -4.0) -->
+  <g transform="translate(0, 374)">
+    <text x="28" y="14" class="lbl">Blind Multi-Evidence Joint</text>
+    <text x="28" y="29" class="note">多证据联合找齐 (/25, V2攻关)</text>
+    <rect x="255" y="2" width="173.6" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="173.6" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="161.2" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">56.0 / 56.0 / <tspan font-weight="700" fill="#b91c1c">52.0%</tspan></text>
+    <rect x="735" y="8" width="40" height="14" rx="3" class="bar-drop" />
+    <text x="688" y="20" class="val txt-drop">-4.0%</text>
+  </g>
+
+  <!-- Row 8: Strict Context Switch Pair (20.6 / 26.5 / 20.6, -5.9) -->
+  <g transform="translate(0, 414)">
+    <text x="28" y="14" class="lbl">Blind Paired Context Switch</text>
+    <text x="28" y="29" class="note">同句异境配对前5 (/34, V2攻关)</text>
+    <rect x="255" y="2" width="63.9" height="7" rx="3" class="bar-v1" />
+    <rect x="255" y="12" width="82.2" height="7" rx="3" class="bar-v15" />
+    <rect x="255" y="22" width="63.9" height="8" rx="3" class="bar-v16" />
+    <text x="572" y="23" class="note">20.6 / 26.5 / <tspan font-weight="700" fill="#b91c1c">20.6%</tspan></text>
+    <rect x="716" y="8" width="59" height="14" rx="3" class="bar-drop" />
+    <text x="668" y="20" class="val txt-drop">-5.9%</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="28" y="462" width="924" height="32" rx="6" class="pill-bg" />
+  <text x="42" y="482" class="note">Honest Scope: V1.6 delivers strong associative recall (+10pp), real chat search (+4.1pp; ONNX INT8 44.9%), and refusal separation (+11.3pp AUC) on a 1x index. Multi-evidence joint, strict context-switch, multi-event reranking, and intent-aware gating remain the core V2.0 roadmap.</text>
+</svg>
